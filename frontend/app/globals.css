@@ -5770,6 +5770,28 @@ html.webos-tv .solo-search-grid .solo-card,
   order: 0;
 }
 
+.solo-plugin-install-count {
+  margin-left: 0.25rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ox-text) 68%, transparent);
+  white-space: nowrap;
+}
+
+.solo-plugin-community-main .solo-plugin-votes {
+  align-items: stretch;
+}
+
+.solo-plugin-community-main .solo-plugin-install-count {
+  margin-left: 0;
+  text-align: center;
+}
+
 .solo-settings-block {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.85rem;

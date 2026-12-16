@@ -12,6 +12,7 @@ import {
   BUILTIN_MANIFESTS,
   isOfficialDownloadUrl,
 } from "./registry";
+import { recordCommunityInstall } from "./communityVotes";
 import {
   getRememberedAnimeServer,
   rememberAnimeAudio,
@@ -536,6 +537,7 @@ export async function installPlugin(
   const now = new Date().toISOString();
   const list = readInstalled();
   const existing = list.findIndex((p) => p.id === manifest.id);
+  const isNewInstall = existing < 0;
   const next: InstalledPluginState = {
     id: manifest.id,
     enabled: true,
@@ -546,6 +548,9 @@ export async function installPlugin(
   if (existing >= 0) list[existing] = next;
   else list.push(next);
   writeInstalled(list);
+  if (!manifest.builtin) {
+    recordCommunityInstall(manifest.id, { isNewInstall });
+  }
 
   // General stream providers become the preferred fallback ("Use").
   // Anime-focused plugins stay additive alongside a general provider.

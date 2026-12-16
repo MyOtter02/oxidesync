@@ -13,6 +13,7 @@ import {
   fetchOfficialRegistry,
   fetchPluginManifestFromUrl,
   getActiveStreamPluginId,
+  getCommunityInstallCount,
   getCommunityVoteCounts,
   installPlugin,
   isAnimeFocusedManifest,
@@ -40,12 +41,13 @@ function PluginCommunityVotes({ pluginId }: { pluginId: string }) {
   const [, setTick] = useState(0);
   useEffect(() => subscribeCommunityVotes(() => setTick((n) => n + 1)), []);
   const { up, down, score, mine } = getCommunityVoteCounts(pluginId);
+  const installs = getCommunityInstallCount(pluginId);
 
   return (
     <div
       className="solo-plugin-votes"
       role="group"
-      aria-label="Community votes on this device"
+      aria-label="Community stats on this device"
     >
       <button
         type="button"
@@ -72,6 +74,12 @@ function PluginCommunityVotes({ pluginId }: { pluginId: string }) {
         <span aria-hidden>▼</span>
         <span className="solo-plugin-vote-count">{down}</span>
       </button>
+      <span
+        className="solo-plugin-install-count"
+        title="Installs on this device (not a global total)"
+      >
+        {installs === 1 ? "1 install" : `${installs} installs`}
+      </span>
     </div>
   );
 }
@@ -424,8 +432,8 @@ export function PluginManager() {
           <h3 className="solo-plugin-community-title">Community links</h3>
           <p className="solo-muted text-sm">
             Open directory entries — still third-party, not reviewed by
-            Oxidesync. Up/down votes are saved on this device and sort the list;
-            they are not a global ranking or endorsement.
+            Oxidesync. Votes and install counts are saved on this device and
+            sort the list; they are not a global ranking or endorsement.
           </p>
           <ul className="solo-plugin-community-list">
             {sortedListings.map((listing) => (

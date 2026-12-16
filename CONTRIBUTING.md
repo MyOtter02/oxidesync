@@ -2,15 +2,18 @@
 
 Thank you for helping with the **core app** (catalog UI, TV proxy host, themes shell, docs).
 
-## Plugins are not merged here
+## Want to make a stream plugin? (new developers)
+
+Do **not** put your plugin code in this repo.
+
+1. **How to copy the template + upload to GitHub:**  
+   [`plugins/guides/CONTRIBUTING.md`](plugins/guides/CONTRIBUTING.md)  
+2. **Full beginner walkthrough (edit, install, test):**  
+   [`plugins/guides/01-quick-start.md`](plugins/guides/01-quick-start.md)  
+3. Users install your raw `plugin.json` URL in **Settings → Extensions**  
+4. Optional later: PR a **link only** to [`plugins/community.json`](plugins/community.json)
 
 **Do not** open pull requests that add stream plugin implementations under `plugins/catalog/<id>/` (except improving the `example-declarative` **template**).
-
-- Plugin authors publish in **their own** repositories.
-- Users install plugins in-app at their own risk.
-- Optional: PR **link-only** metadata to [`plugins/community.json`](plugins/community.json) (not endorsement).
-
-See [`plugins/guides/CONTRIBUTING.md`](plugins/guides/CONTRIBUTING.md).
 
 ## DCO (Developer Certificate of Origin)
 

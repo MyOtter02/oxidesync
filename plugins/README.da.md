@@ -8,16 +8,16 @@
   Forfattere udgiver i egne repos — Oxidesync shipper ikke tredjeparts plugin-kode.</strong>
 </p>
 
-<p align="center">
-  <a href="guides/01-quick-start.md"><img src="https://img.shields.io/badge/Quick_Start-10_min-blue?style=for-the-badge" alt="Quick Start"></a>
-  <a href="guides/CONTRIBUTING.md"><img src="https://img.shields.io/badge/Publish-Own_repo-ff69b4?style=for-the-badge" alt="Publish"></a>
-  <a href="community.json"><img src="https://img.shields.io/badge/Community-Links-green?style=for-the-badge" alt="Community"></a>
-</p>
+<p align="center"><strong>Guides er kun på engelsk (krævet for plugin-docs).</strong></p>
 
-<p align="center"><strong>Guides er kun på engelsk.</strong></p>
+## Ny udvikler? Start her
 
-Oxidesync er et **katalog / list-bibliotek** som standard. Streaming låses op når brugeren selv installerer et **tredjeparts**-plugin under **Settings → Extensions** — på eget ansvar.
+Guides er **på engelsk** (krævet):
 
-Oxidesync definerer **API’et**. Plugin-forfattere ejer kode, licens og opdateringer. Community-listen er **kun links**, ikke en anbefaling.
+1. **Kopiér + upload** → [`guides/CONTRIBUTING.md`](./guides/CONTRIBUTING.md)  
+   - Download/kopi af `example-declarative`  
+   - Upload til dit eget offentlige GitHub-repo (terminal eller GitHub Desktop)  
+2. **Hele beginner-flowet** → [`guides/01-quick-start.md`](./guides/01-quick-start.md)  
+   - `plugin.json`, raw install-URL, test i appen  
 
-Se den engelske [`README.md`](./README.md) og [`guides/CONTRIBUTING.md`](./guides/CONTRIBUTING.md).
+Kort oversigt også i [`README.md`](./README.md).

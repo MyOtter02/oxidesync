@@ -123,8 +123,10 @@ export { tryParseActiveStreamInput } from "./resolveInput";
 export {
   clearCommunityVote,
   compareCommunityScore,
+  getCommunityInstallCount,
   getCommunityVote,
   getCommunityVoteCounts,
+  recordCommunityInstall,
   setCommunityVote,
   subscribeCommunityVotes,
   type CommunityVote,
