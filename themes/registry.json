@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-08",
+  "minScreenshots": 3,
+  "contributeUrl": "https://github.com/WonderWeasel01/oxidesync/blob/main/themes/guides/CONTRIBUTING.md",
+  "themes": [
+    {
+      "id": "default",
+      "name": "Default",
+      "version": "1.0.0",
+      "description": "Shipping Oxidesync look. No user CSS override.",
+      "author": "oxidesync",
+      "license": "MIT",
+      "builtin": true,
+      "preview": {
+        "bg": "#000000",
+        "surface": "#080810",
+        "accent": "#2b50c0",
+        "text": "#f3f4f6"
+      },
+      "screenshots": [],
+      "repository": "https://github.com/WonderWeasel01/oxidesync/tree/main/themes"
+    },
+    {
+      "id": "cyan",
+      "name": "Cyan",
+      "version": "1.0.0",
+      "description": "Cool teal accent on deep navy surfaces.",
+      "author": "oxidesync",
+      "license": "MIT",
+      "builtin": true,
+      "preview": {
+        "bg": "#02040a",
+        "surface": "#070b14",
+        "accent": "#0891b2",
+        "text": "#f0f9ff"
+      },
+      "screenshots": [],
+      "repository": "https://github.com/WonderWeasel01/oxidesync/tree/main/themes"
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "version": "1.0.0",
+      "description": "Warm orange glow for late-night watching.",
+      "author": "oxidesync",
+      "license": "MIT",
+      "builtin": true,
+      "preview": {
+        "bg": "#0a0604",
+        "surface": "#140c08",
+        "accent": "#c2410c",
+        "text": "#fff7ed"
+      },
+      "screenshots": [],
+      "repository": "https://github.com/WonderWeasel01/oxidesync/tree/main/themes"
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "version": "1.0.0",
+      "description": "Soft emerald accent on moss-dark panels.",
+      "author": "oxidesync",
+      "license": "MIT",
+      "builtin": true,
+      "preview": {
+        "bg": "#030806",
+        "surface": "#071210",
+        "accent": "#059669",
+        "text": "#ecfdf5"
+      },
+      "screenshots": [],
+      "repository": "https://github.com/WonderWeasel01/oxidesync/tree/main/themes"
+    },
+    {
+      "id": "violet",
+      "name": "Violet",
+      "version": "1.0.0",
+      "description": "Purple neon accents on ink-black chrome.",
+      "author": "oxidesync",
+      "license": "MIT",
+      "builtin": true,
+      "preview": {
+        "bg": "#06040c",
+        "surface": "#0c0816",
+        "accent": "#7c3aed",
+        "text": "#f5f3ff"
+      },
+      "screenshots": [],
+      "repository": "https://github.com/WonderWeasel01/oxidesync/tree/main/themes"
+    },
+    {
+      "id": "pastel-anime",
+      "name": "Pastel Anime",
+      "version": "1.0.0",
+      "description": "Soft sakura and lilac night chrome with a top search bar, hamburger sidebar drawer, and cozy anime-catalog vibes. Keeps the Oxidesync logo.",
+      "author": "oxidesync",
+      "license": "MIT",
+      "builtin": true,
+      "preview": {
+        "bg": "#14101c",
+        "surface": "#1c1628",
+        "accent": "#f9a8d4",
+        "text": "#fdf2f8"
+      },
+      "screenshots": [
+        {
+          "src": "catalog/pastel-anime/screenshots/01-home.svg",
+          "caption": "Home hero and recent anime rail"
+        },
+        {
+          "src": "catalog/pastel-anime/screenshots/02-player.svg",
+          "caption": "Player with episode sidebar"
+        },
+        {
+          "src": "catalog/pastel-anime/screenshots/03-title.svg",
+          "caption": "Title detail with badges and recommendations"
+        }
+      ],
+      "repository": "https://github.com/WonderWeasel01/oxidesync/tree/main/themes/catalog/pastel-anime"
+    }
+  ]
+}

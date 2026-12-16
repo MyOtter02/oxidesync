@@ -1,0 +1,21 @@
+{
+  "name": "oxidesync-tauri",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs && npm exec -- @tauri-apps/cli build",
+    "package": "node scripts/package.mjs",
+    "package:app": "node scripts/package.mjs",
+    "package:light": "node scripts/package.mjs --tv-ipk light",
+    "package:default": "node scripts/package.mjs --tv-ipk default",
+    "package:dist": "node scripts/package.mjs --dist-only",
+    "tv:ipk:light": "npm --prefix ../webos run build:light",
+    "tv:ipk:default": "npm --prefix ../webos run build:default",
+    "prepare-sidecar": "node scripts/prepare-sidecar.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0",
+    "sharp": "^0.34.5"
+  }
+}

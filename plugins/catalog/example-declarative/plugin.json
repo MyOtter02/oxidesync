@@ -1,0 +1,16 @@
+{
+  "id": "example-declarative",
+  "name": "Example Declarative",
+  "version": "0.1.0",
+  "description": "Template only. Copy this folder, rename the id, and replace resolve URLs. Do not add this stub to registry.json.",
+  "author": "your-github-username",
+  "icon": "icon.svg",
+  "headerBg": "header.svg",
+  "homepage": "https://example.com",
+  "license": "MIT",
+  "capabilities": ["play", "tv-proxy", "party-share"],
+  "resolve": {
+    "movie": "https://example.com/embed/movie/{id}",
+    "tv": "https://example.com/embed/tv/{id}/{season}/{episode}"
+  }
+}

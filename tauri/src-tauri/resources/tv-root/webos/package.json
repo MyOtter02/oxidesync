@@ -1,0 +1,24 @@
+{
+  "name": "oxidesync-webos",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node scripts/build-hosted.mjs",
+    "build:light": "node scripts/build-hosted.mjs",
+    "build:default": "node scripts/build.mjs",
+    "build:full": "node scripts/build.mjs",
+    "build:hosted": "node scripts/build-hosted.mjs",
+    "package": "node scripts/build-hosted.mjs",
+    "package:light": "node scripts/build-hosted.mjs",
+    "package:default": "node scripts/build.mjs",
+    "tv-proxy": "node scripts/tv-proxy-daemon.mjs start",
+    "tv-proxy:stop": "node scripts/tv-proxy-daemon.mjs stop",
+    "tv-proxy:status": "node scripts/tv-proxy-daemon.mjs status",
+    "tv-proxy:login": "node scripts/tv-proxy-daemon.mjs install-login"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.1",
+    "socks": "^2.8.3",
+    "undici": "^6.21.0"
+  }
+}

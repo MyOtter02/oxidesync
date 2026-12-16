@@ -1,0 +1,6 @@
+{
+  "TMDB_API_KEY": "your_tmdb_v3_api_key_here",
+  "HOSTED_ORIGIN": "http://192.168.1.x:3000",
+  "egressProxy": "",
+  "privacyEgress": true
+}

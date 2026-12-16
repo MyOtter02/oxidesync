@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Placeholder player screenshot">
+  <rect width="960" height="540" fill="#050508"/>
+  <rect x="80" y="60" width="800" height="360" fill="#0c0c14" stroke="#3b82f6" stroke-opacity="0.4"/>
+  <circle cx="480" cy="240" r="36" fill="#3b82f6"/>
+  <rect x="120" y="450" width="720" height="10" rx="5" fill="#1e293b"/>
+  <rect x="120" y="450" width="280" height="10" rx="5" fill="#3b82f6"/>
+  <text x="480" y="510" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22" text-anchor="middle">Replace with Player screenshot</text>
+</svg>

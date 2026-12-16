@@ -1,0 +1,30 @@
+{
+  "format": "oxidesync-theme",
+  "version": 1,
+  "id": "pastel-anime",
+  "name": "Pastel Anime",
+  "themeVersion": "1.0.0",
+  "description": "Soft sakura and lilac night chrome with a top search bar, hamburger sidebar drawer, and cozy anime-catalog vibes. Keeps the Oxidesync logo.",
+  "author": "oxidesync",
+  "license": "MIT",
+  "preview": {
+    "bg": "#14101c",
+    "surface": "#1c1628",
+    "accent": "#f9a8d4",
+    "text": "#fdf2f8"
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/01-home.svg",
+      "caption": "Home hero and recent anime rail"
+    },
+    {
+      "file": "screenshots/02-player.svg",
+      "caption": "Player with episode sidebar"
+    },
+    {
+      "file": "screenshots/03-title.svg",
+      "caption": "Title detail with badges and recommendations"
+    }
+  ]
+}

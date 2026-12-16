@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Pastel Anime player screenshot">
+  <rect width="960" height="540" fill="#14101c"/>
+  <rect x="16" y="16" width="620" height="360" rx="12" fill="#1c1628"/>
+  <rect x="16" y="16" width="620" height="360" rx="12" fill="#3b2754" opacity="0.4"/>
+  <text x="326" y="200" fill="#fdf2f8" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle" opacity="0.8">See you tomorrow.</text>
+  <rect x="36" y="340" width="580" height="3" rx="1.5" fill="#3d3154"/>
+  <rect x="36" y="340" width="160" height="3" rx="1.5" fill="#f9a8d4"/>
+  <text x="36" y="362" fill="#fdf2f8" font-family="system-ui,sans-serif" font-size="12">Episode 1</text>
+  <rect x="16" y="392" width="620" height="44" rx="12" fill="#1a1426" stroke="#3d3154"/>
+  <text x="32" y="419" fill="#fdf2f8" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Pastel night player chrome</text>
+  <rect x="652" y="16" width="292" height="508" rx="12" fill="#1a1426" stroke="#3d3154"/>
+  <text x="672" y="48" fill="#fdf2f8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Episodes</text>
+  <rect x="672" y="110" width="252" height="72" rx="12" fill="#241c34" stroke="#f9a8d4" stroke-width="1.5"/>
+  <rect x="684" y="122" width="72" height="48" rx="8" fill="#2e2442"/>
+  <text x="768" y="140" fill="#fdf2f8" font-family="system-ui,sans-serif" font-size="12" font-weight="600">1. Soft sakura</text>
+  <text x="768" y="160" fill="#d8c4e0" font-family="system-ui,sans-serif" font-size="10">Active episode highlight</text>
+  <rect x="672" y="194" width="252" height="72" rx="12" fill="#1c1628" stroke="#3d3154"/>
+  <rect x="684" y="206" width="72" height="48" rx="8" fill="#241c34"/>
+  <text x="768" y="224" fill="#fdf2f8" font-family="system-ui,sans-serif" font-size="12">2. Lilac dusk</text>
+</svg>

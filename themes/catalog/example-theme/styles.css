@@ -1,0 +1,32 @@
+/* Theme: Example Theme
+ * Replace these tokens. Prefer --ox-* overrides so the whole app restyles.
+ */
+:root {
+  --ox-bg: #050508;
+  --ox-bg-rgb: 5 5 8;
+  --ox-surface: #0c0c14;
+  --ox-surface-rgb: 12 12 20;
+  --ox-surface-raised: #12121e;
+  --ox-surface-raised-rgb: 18 18 30;
+  --ox-surface-overlay: #161624;
+  --ox-surface-overlay-rgb: 22 22 36;
+  --ox-panel: #0e0e18;
+  --ox-panel-rgb: 14 14 24;
+  --ox-accent: #3b82f6;
+  --ox-accent-rgb: 59 130 246;
+  --ox-accent-hover: #60a5fa;
+  --ox-accent-hover-rgb: 96 165 250;
+  --ox-accent-glow: #93c5fd;
+  --ox-accent-glow-rgb: 147 197 253;
+  --ox-accent-soft: #bfdbfe;
+  --ox-accent-soft-rgb: 191 219 254;
+  --ox-accent-bright: #38bdf8;
+  --ox-accent-bright-rgb: 56 189 248;
+  --ox-text: #f8fafc;
+  --ox-text-rgb: 248 250 252;
+  --ox-text-muted: #94a3b8;
+  --ox-text-muted-rgb: 148 163 184;
+  --ox-border: #1e293b;
+  --ox-border-rgb: 30 41 59;
+  --cyber-blue: var(--ox-accent);
+}

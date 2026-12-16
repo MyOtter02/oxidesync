@@ -1,0 +1,22 @@
+{
+  "id": "com.oxidesync.solo",
+  "version": "0.6.41",
+  "vendor": "Oxidesync",
+  "type": "web",
+  "main": "index.html",
+  "title": "OxideSolo",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0b0d12",
+  "iconColor": "#111111",
+  "splashColor": "#0b0d12",
+  "disableBackHistoryAPI": false,
+  "resolution": "1920x1080",
+  "requiredACG": [],
+  "requiredPermissions": [
+    "time.query",
+    "activity.operation",
+    "network.connected"
+  ],
+  "appDescription": "Solo movie and TV browse for LG webOS"
+}

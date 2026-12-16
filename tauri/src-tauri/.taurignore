@@ -1,0 +1,5 @@
+# Dev serves from frontend/out-desktop via STATIC_FRONTEND_DIR.
+# Watching the bundled copy causes restart storms (blank WebKit window).
+resources/
+resources/**
+**/resources/frontend/**

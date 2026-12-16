@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Placeholder home screenshot">
+  <rect width="960" height="540" fill="#050508"/>
+  <rect x="40" y="36" width="200" height="28" rx="4" fill="#3b82f6" opacity="0.85"/>
+  <rect x="40" y="100" width="160" height="220" rx="6" fill="#0c0c14" stroke="#3b82f6" stroke-opacity="0.35"/>
+  <rect x="220" y="100" width="160" height="220" rx="6" fill="#0c0c14" stroke="#3b82f6" stroke-opacity="0.35"/>
+  <rect x="400" y="100" width="160" height="220" rx="6" fill="#0c0c14" stroke="#3b82f6" stroke-opacity="0.35"/>
+  <rect x="580" y="100" width="160" height="220" rx="6" fill="#0c0c14" stroke="#3b82f6" stroke-opacity="0.35"/>
+  <text x="480" y="400" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22" text-anchor="middle">Replace with Home / catalog screenshot</text>
+</svg>

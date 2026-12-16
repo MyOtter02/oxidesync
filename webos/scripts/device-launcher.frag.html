@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OxideSolo</title>
+  <style>
+    html, body {
+      margin: 0; height: 100%; background: #0b0d12; color: #f3f4f6;
+      font-family: Helvetica, Arial, sans-serif;
+      -webkit-user-select: none; user-select: none;
+      cursor: none;
+    }
+    *:focus { outline: none; }
+    .wrap {
+      min-height: 100%;
+      text-align: center;
+      padding: 12vh 6vw 8vh;
+      box-sizing: border-box;
+    }
+    .logo {
+      display: block; margin: 0 auto 2.5vh;
+      width: 28vw; height: auto; max-width: 520px;
+    }
+    .status {
+      font-size: 2.1vw; opacity: 0.92; margin: 0 auto 1.5vh;
+      max-width: 70vw; line-height: 1.45;
+    }
+    .hint {
+      font-size: 1.5vw; opacity: 0.55; margin: 0 auto; max-width: 60vw;
+      line-height: 1.4;
+    }
+    .help {
+      display: none;
+      font-size: 1.25vw; opacity: 0.72; margin: 1.6vh auto 0; max-width: 68vw;
+      line-height: 1.45; color: #a7f3d0;
+    }
+    .help.is-on { display: block; }
+    .help strong { color: #ecfdf5; font-weight: 700; }
+    .status.is-looking {
+      -webkit-animation: lookingPulse 1.4s ease-in-out infinite;
+      animation: lookingPulse 1.4s ease-in-out infinite;
+    }
+    @-webkit-keyframes lookingPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    @keyframes lookingPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .status-dots::after {
+      content: "";
+      display: inline-block;
+      min-width: 1.2em;
+      text-align: left;
+      -webkit-animation: lookingDots 1.2s steps(4, end) infinite;
+      animation: lookingDots 1.2s steps(4, end) infinite;
+    }
+    @-webkit-keyframes lookingDots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+      100% { content: ""; }
+    }
+    @keyframes lookingDots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+      100% { content: ""; }
+    }
+    .actions {
+      margin-top: 3.5vh;
+      display: block;
+      text-align: center;
+    }
+    .btn {
+      display: inline-block; margin: 0 auto; padding: 1.6vh 2.6vw;
+      min-width: 22vw; min-height: 5.6vh; line-height: 5.6vh;
+      font-size: 1.7vw; font-weight: 700; border-radius: 0.55vw;
+      border: 0.22vw solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.08); color: #f3f4f6;
+      -webkit-box-sizing: border-box; box-sizing: border-box;
+      vertical-align: middle;
+      text-align: center;
+    }
+    /* Always look selected on the Looking-for-Mac screen (D-pad / OK target). */
+    .btn,
+    .btn.is-focus {
+      color: #ffffff;
+      background: var(--launcher-accent, #2b50c0);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 0.28vw rgba(255,255,255,0.55);
+    }
+    .btn.is-themed,
+    .btn.is-themed.is-focus {
+      color: #ffffff;
+      background: var(--launcher-accent, #2b50c0);
+      border-color: #ffffff;
+    }
+    .ok-hint {
+      display: block; margin-top: 1.2vh;
+      font-size: 1.25vw; opacity: 0.7; color: #dbeafe;
+    }
+    .ip-panel { display: none; margin: 2.5vh auto 0; max-width: 56vw; }
+    .ip-panel.is-on { display: block; }
+    .ip-field {
+      min-height: 5vh; margin: 0 auto 2vh; padding: 1.2vh 1.5vw;
+      border: 0.2vw solid rgba(255,255,255,0.22); border-radius: 0.5vw;
+      background: rgba(255,255,255,0.05); font-size: 2.4vw; font-weight: 700;
+      letter-spacing: 0.06em; font-family: Menlo, Monaco, Consolas, monospace;
+    }
+    .ip-prefix { opacity: 0.45; }
+    .ip-tail { color: #7dd3a0; }
+    .ip-field.is-full .ip-prefix { display: none; }
+    .ip-field.is-full .ip-tail { color: #f3f4f6; }
+    .ip-pad {
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      -webkit-box-orient: horizontal; -webkit-box-direction: normal;
+      -webkit-flex-direction: row; flex-direction: row;
+      -webkit-box-align: stretch; -webkit-align-items: stretch; align-items: stretch;
+      -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+      gap: 0.7vw;
+      font-size: 0; text-align: center;
+    }
+    .ip-pad-main {
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      -webkit-box-orient: vertical; -webkit-box-direction: normal;
+      -webkit-flex-direction: column; flex-direction: column;
+      gap: 0.55vh;
+    }
+    .ip-row {
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      -webkit-box-orient: horizontal; -webkit-box-direction: normal;
+      -webkit-flex-direction: row; flex-direction: row;
+      gap: 0.55vw;
+      white-space: nowrap; font-size: 0;
+    }
+    .ip-key {
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+      -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+      width: 8vw; height: 6.4vh; margin: 0;
+      text-align: center; font-size: 1.9vw; font-weight: 700;
+      border: 0.16vw solid rgba(255,255,255,0.18); border-radius: 0.45vw;
+      background: rgba(255,255,255,0.06);
+      -webkit-box-sizing: border-box; box-sizing: border-box;
+    }
+    .ip-key.is-wide { width: 12.4vw; font-size: 1.45vw; }
+    .ip-key.is-bottom {
+      width: 8vw; font-size: 1.55vw; letter-spacing: 0.02em;
+    }
+    .ip-key.is-connect {
+      -webkit-box-flex: 0; -webkit-flex: 0 0 11vw; flex: 0 0 11vw;
+      width: 11vw; height: auto; min-height: 100%;
+      color: #042f1e; background: #34d399; border-color: #6ee7b7;
+      font-size: 4.2vw; font-weight: 800; line-height: 1;
+      border-radius: 0.6vw;
+    }
+    .ip-key.is-connect.is-themed {
+      color: #f8fbff;
+      background: var(--launcher-accent, #2b50c0);
+      border-color: var(--launcher-accent-hover, var(--launcher-accent, #2b50c0));
+    }
+    .ip-key.is-connect.is-themed.is-focus {
+      color: #ffffff;
+      background: var(--launcher-accent-hover, var(--launcher-accent, #2b50c0));
+      border-color: #ffffff;
+    }
+    .ip-key.is-focus {
+      color: #0b0d12; background: #7dd3a0; border-color: #7dd3a0;
+    }
+    .ip-key.is-connect.is-focus {
+      color: #042f1e; background: #6ee7b7; border-color: #a7f3d0;
+    }
+    a { color: #a7f3d0; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <img class="logo" src="oxidesync-wordmark.png" alt="Oxide Sync"
+      onerror="this.onerror=null;this.src='icon.png';this.style.width='12vw';" />
+    <p class="status is-looking status-dots" id="status">Looking for Mac</p>
+    <p class="hint" id="hint">Searching your network for Oxidesync…</p>
+    <p class="help" id="help"></p>
+    <div class="actions" id="actions">
+      <div class="btn is-focus" id="btn-enter-ip" role="button" tabindex="0" data-tv-card="1">Type Mac IP</div>
+      <span class="ok-hint" id="ok-hint">Selected · press OK</span>
+    </div>
+    <div class="ip-panel" id="ip-panel">
+      <div class="ip-field" id="ip-field"><span class="ip-prefix">192.168.1.</span><span class="ip-tail" id="ip-tail"></span></div>
+      <div class="ip-pad" id="ip-pad"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var PORT = __PORT__;
+      var IP_PREFIX = __IP_PREFIX_JSON__;
+      var PACKAGED_HOME = __PACKAGED__;
+      var STORE_KEY = "oxidesync_mac_origin_v1"; // legacy single origin
+      var DEVICES_KEY = "oxidesync_devices_v1";
+      var statusEl = document.getElementById("status");
+      var hintEl = document.getElementById("hint");
+      var helpEl = document.getElementById("help");
+      var wrapEl = document.getElementById("wrap");
+      var actionsEl = document.getElementById("actions");
+      var ipPanelEl = document.getElementById("ip-panel");
+      var ipFieldEl = document.getElementById("ip-field");
+      var ipTailEl = document.getElementById("ip-tail");
+      var ipPadEl = document.getElementById("ip-pad");
+      var btnEnterIp = document.getElementById("btn-enter-ip");
+      var failed = false;
+      var ipMode = false;
+      var ipFullMode = true; // default full IP (hotspot / non-192.168.1 nets)
+      var pendingPlay = null;
+      var ipDraft = "";
+      var ipRow = 0;
+      var ipCol = 0;
+      var DEFAULT_ACCENT = "#2b50c0";
+      var themeAccent = null;
+      var themeAccentHover = null;
+
+      function showTypeIpButton(on) {
+        if (!actionsEl) return;
+        actionsEl.style.display = on ? "block" : "none";
+        if (on) {
+          // Keep Type Mac IP visually selected as the default remote target.
+          setTimeout(function () {
+            focusTypeIpButton();
+          }, 0);
+        }
+      }
+
+      function applyLauncherTheme(accent, hover) {
+        var root = document.documentElement;
+        var color = accent || DEFAULT_ACCENT;
+        var hi = hover || color;
+        root.style.setProperty("--launcher-accent", color);
+        root.style.setProperty("--launcher-accent-hover", hi);
+        themeAccent = accent || null;
+        themeAccentHover = hover || null;
+        if (btnEnterIp) {
+          var themed = Boolean(accent);
+          btnEnterIp.className =
+            "btn is-focus" + (themed ? " is-themed" : "");
+        }
+        // Refresh keypad connect key class if visible.
+        if (ipMode) paintIpPad();
+      }
+
+      function resetLauncherTheme() {
+        applyLauncherTheme(null, null);
+      }
+
+      function ingestThemeFromHealth(j) {
+        if (!j || !j.ok) return false;
+        var accent = typeof j.accent === "string" ? j.accent.trim() : "";
+        if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(accent)) {
+          return false;
+        }
+        var hover =
+          typeof j.accentHover === "string" &&
+          /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(j.accentHover.trim())
+            ? j.accentHover.trim()
+            : accent;
+        applyLauncherTheme(accent, hover);
+        return true;
+      }
+
+      function showMacIpHelp(on) {
+        if (!helpEl) return;
+        if (on) {
+          helpEl.innerHTML =
+            "On the Mac open <strong>Oxidesync → Settings → Proxy</strong>. " +
+            "Use <strong>Send Mac IP to TV</strong>, or type the Mac IP shown there.";
+          helpEl.className = "help is-on";
+        } else {
+          helpEl.innerHTML = "";
+          helpEl.className = "help";
+        }
+      }
+
+      var lookingDotsTimer = null;
+      var lookingDotsStep = 0;
+      var lookingBaseLabel = "Looking for Mac";
+
+      function stopLookingDots() {
+        if (lookingDotsTimer) {
+          clearInterval(lookingDotsTimer);
+          lookingDotsTimer = null;
+        }
+        lookingDotsStep = 0;
+      }
+
+      function setLookingAnim(on) {
+        stopLookingDots();
+        if (statusEl) {
+          statusEl.className = on ? "status is-looking" : "status";
+        }
+        if (!on || !statusEl) return;
+        lookingBaseLabel = "Looking for Mac";
+        lookingDotsTimer = setInterval(function () {
+          lookingDotsStep = (lookingDotsStep + 1) % 4;
+          var dots = lookingDotsStep === 0 ? "" : lookingDotsStep === 1 ? "." : lookingDotsStep === 2 ? ".." : "...";
+          if (statusEl && String(statusEl.textContent || "").indexOf("Looking for Mac") === 0) {
+            statusEl.innerHTML = lookingBaseLabel + dots;
+          }
+        }, 400);
+      }
+
+      function ipRows() {
+        // Left: number pad. Right column is always CONNECT (tall → arrow).
+        if (ipFullMode) {
+          return [
+            ["1", "2", "3", "CONNECT"],
+            ["4", "5", "6", "CONNECT"],
+            ["7", "8", "9", "CONNECT"],
+            [".", "0", "DEL", "CONNECT"],
+            ["CLR", "QUICK", "CLR", "CONNECT"]
+          ];
+        }
+        return [
+          ["1", "2", "3", "CONNECT"],
+          ["4", "5", "6", "CONNECT"],
+          ["7", "8", "9", "CONNECT"],
+          ["DEL", "0", "FULL", "CONNECT"]
+        ];
+      }
+
+      function setStatus(msg, hint) {
+        if (statusEl) statusEl.innerHTML = msg;
+        if (hintEl && hint != null) hintEl.innerHTML = hint;
+        var looking = String(msg || "").indexOf("Looking for Mac") === 0;
+        setLookingAnim(looking);
+        if (!looking) showPulse(false);
+      }
+
+      function showPulse(on) {
+        // Loading circles removed; keep text “Looking for Mac…” animation only.
+        if (on) setLookingAnim(true);
+        else setLookingAnim(false);
+      }
+
+      function paintActionFocus() {
+        if (btnEnterIp) {
+          btnEnterIp.className =
+            "btn is-focus" + (themeAccent ? " is-themed" : "");
+        }
+      }
+
+      function fail(msg, hint) {
+        failed = true;
+        ipMode = false;
+        if (wrapEl) wrapEl.className = "wrap err";
+        showPulse(false);
+        if (ipPanelEl) ipPanelEl.className = "ip-panel";
+        resetLauncherTheme();
+        showTypeIpButton(true);
+        showMacIpHelp(false);
+        setStatus(msg, hint || "Press OK or Type Mac IP if you are stuck.");
+      }
+
+      function isLoopbackOrigin(origin) {
+        return /:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(String(origin || ""));
+      }
+
+      function uniqueOrigins(list) {
+        var out = [];
+        var seen = {};
+        for (var i = 0; i < list.length; i++) {
+          var v = list[i];
+          if (!v || seen[v]) continue;
+          seen[v] = 1;
+          out.push(v);
+        }
+        return out;
+      }
+
+      function clearDevices() {
+        try {
+          localStorage.removeItem(DEVICES_KEY);
+          localStorage.removeItem(STORE_KEY);
+        } catch (e) {}
+      }
+
+      function saveDevices(list) {
+        try {
+          var clean = uniqueOrigins(list || []).slice(0, 8);
+          localStorage.setItem(DEVICES_KEY, JSON.stringify(clean));
+          if (clean[0]) localStorage.setItem(STORE_KEY, clean[0]);
+          else localStorage.removeItem(STORE_KEY);
+        } catch (e) {}
+      }
+
+      function rememberDevice(origin) {
+        var o = normalizeOrigin(origin);
+        if (!o) return;
+        var next = [o];
+        var cur = loadDevices();
+        for (var i = 0; i < cur.length; i++) {
+          if (cur[i] !== o) next.push(cur[i]);
+        }
+        saveDevices(next);
+      }
+
+      function loadDevices() {
+        var list = [];
+        try {
+          var raw = localStorage.getItem(DEVICES_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.length) {
+              for (var i = 0; i < parsed.length; i++) {
+                var o = normalizeOrigin(parsed[i]);
+                if (o) list.push(o);
+              }
+            }
+          }
+        } catch (e) {}
+        try {
+          var legacy = localStorage.getItem(STORE_KEY);
+          if (legacy) {
+            var lo = normalizeOrigin(legacy);
+            if (lo) list.push(lo);
+          }
+        } catch (e2) {}
+        return uniqueOrigins(list);
+      }
+
+      function clearOrigin() {
+        clearDevices();
+      }
+
+      function saveOrigin(origin) {
+        rememberDevice(origin);
+      }
+
+      /** Play-on-TV payload only (never trust pushed Mac IPs). */
+      function readLaunchParams() {
+        try {
+          var raw =
+            (window.PalmSystem && PalmSystem.launchParams) ||
+            (window.webOSSystem && webOSSystem.launchParams) ||
+            "";
+          if (!raw) return null;
+          var p = typeof raw === "string" ? JSON.parse(raw) : raw;
+          return p && typeof p === "object" ? p : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playPayload(p) {
+        if (!p || !p.media || !p.id) return null;
+        return p;
+      }
+
+      function normalizeOrigin(raw) {
+        if (!raw) return null;
+        var s = String(raw).trim().replace(/\/$/, "");
+        if (/^https?:\/\//i.test(s)) {
+          if (isLoopbackOrigin(s)) return null;
+          return s;
+        }
+        if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(s)) {
+          if (s === "127.0.0.1") return null;
+          return "http://" + s + ":" + PORT;
+        }
+        return null;
+      }
+
+      function homeUrl(origin) {
+        if (PACKAGED_HOME) {
+          // Default IPK: full Next Solo UI packaged in the app.
+          return "solo/index.html";
+        }
+        // Light IPK: Mac-hosted lite home.
+        return String(origin).replace(/\/$/, "") + __HOME_SUFFIX_EXPR__;
+      }
+
+      function packagedSoloHome() {
+        try {
+          return new URL("solo/index.html", location.href).href;
+        } catch (e) {
+          return "solo/index.html";
+        }
+      }
+
+      function watchUrl(origin, palm) {
+        var base = String(origin).replace(/\/$/, "") + "/tv/watch";
+        var q = [];
+        q.push("media=" + encodeURIComponent(String(palm.media)));
+        q.push("id=" + encodeURIComponent(String(palm.id)));
+        q.push("s=" + encodeURIComponent(String(palm.s || palm.season || 1)));
+        q.push("e=" + encodeURIComponent(String(palm.e || palm.episode || 1)));
+        if (Number(palm.t) >= 5) {
+          q.push("t=" + encodeURIComponent(String(Math.floor(Number(palm.t)))));
+        }
+        var content = String(palm.content || "").toLowerCase();
+        if (content === "anime" || content === "general") {
+          q.push("content=" + encodeURIComponent(content));
+        }
+        var server = String(palm.server || "").trim().toLowerCase();
+        if (server && server !== "auto" && server !== "null") {
+          q.push("server=" + encodeURIComponent(server));
+          if (server === "dub") q.push("audio=dub");
+          else if (server === "sub") q.push("audio=original");
+        } else if (String(palm.audio || "").toLowerCase() === "dub") {
+          q.push("audio=dub");
+        }
+        // Default IPK: Back must reopen packaged Solo, not Mac light home.
+        if (PACKAGED_HOME) {
+          q.push("back=" + encodeURIComponent(packagedSoloHome()));
+        }
+        return base + "?" + q.join("&");
+      }
+
+      function probe(origin, cb) {
+        var done = false;
+        var x = new XMLHttpRequest();
+        x.open("GET", origin + "/tv/health", true);
+        x.timeout = 2200;
+        x.onreadystatechange = function () {
+          if (x.readyState !== 4 || done) return;
+          done = true;
+          if (x.status >= 200 && x.status < 300) {
+            try {
+              var j = JSON.parse(x.responseText || "{}");
+              if (j && j.ok) {
+                ingestThemeFromHealth(j);
+                cb(true, j);
+                return;
+              }
+            } catch (e) {}
+          }
+          cb(false, null);
+        };
+        x.ontimeout = function () {
+          if (done) return;
+          done = true;
+          cb(false, null);
+        };
+        x.onerror = function () {
+          if (done) return;
+          done = true;
+          cb(false, null);
+        };
+        try { x.send(); } catch (e) {
+          if (done) return;
+          done = true;
+          cb(false, null);
+        }
+      }
+
+      function go(origin, palm) {
+        failed = false;
+        rememberDevice(origin);
+        if (actionsEl) actionsEl.style.display = "none";
+        if (ipPanelEl) ipPanelEl.className = "ip-panel";
+        if (wrapEl) wrapEl.className = "wrap";
+        showMacIpHelp(false);
+        setLookingAnim(false);
+        showPulse(true);
+        setStatus("Opening OxideSolo…", origin);
+        var target = palm ? watchUrl(origin, palm) : homeUrl(origin);
+        setTimeout(function () {
+          location.replace(target);
+        }, 60);
+      }
+
+      function originFromParams(p) {
+        if (!p) return null;
+        if (p.forgetMac || p.resetMac || p.clearMac) clearDevices();
+        // Only accept a real home LAN origin — never loopback leftovers.
+        return (
+          normalizeOrigin(p.macOrigin) ||
+          normalizeOrigin(p.origin) ||
+          normalizeOrigin(p.mac)
+        );
+      }
+
+      function hostLabel(origin) {
+        try {
+          return String(origin).replace(/^https?:\/\//i, "").replace(/:\d+$/, "");
+        } catch (e) {
+          return origin;
+        }
+      }
+
+      function stayLooking(hint) {
+        failed = false;
+        ipMode = false;
+        if (wrapEl) wrapEl.className = "wrap";
+        if (ipPanelEl) ipPanelEl.className = "ip-panel";
+        showMacIpHelp(false);
+        showTypeIpButton(true);
+        showPulse(true);
+        setStatus(
+          "Looking for Mac",
+          hint || "Searching your network… · press OK to type Mac IP"
+        );
+        focusTypeIpButton();
+      }
+
+      function probeDevices(list, palm, index) {
+        if (!list.length) {
+          stayLooking("No saved Mac yet · press OK to type Mac IP");
+          return;
+        }
+        if (index >= list.length) {
+          resetLauncherTheme();
+          stayLooking("Could not reach a Mac · press OK to type IP");
+          return;
+        }
+        var origin = list[index];
+        showTypeIpButton(true);
+        showMacIpHelp(false);
+        setStatus(
+          "Looking for Mac",
+          "Trying " +
+            hostLabel(origin) +
+            (list.length > 1
+              ? " · " + (index + 1) + "/" + list.length
+              : "")
+        );
+        showPulse(true);
+        focusTypeIpButton();
+        probe(origin, function (ok) {
+          if (ipMode) return;
+          if (ok) {
+            go(origin, palm);
+            return;
+          }
+          probeDevices(list, palm, index + 1);
+        });
+      }
+
+
+      function tryFetchThemeFromKnown() {
+        var list = loadDevices();
+        if (!list.length) {
+          resetLauncherTheme();
+          return;
+        }
+        var i = 0;
+        function next() {
+          if (i >= list.length) {
+            if (!themeAccent) resetLauncherTheme();
+            return;
+          }
+          var origin = list[i++];
+          var x = new XMLHttpRequest();
+          x.open("GET", origin + "/tv/health", true);
+          x.timeout = 1600;
+          x.onreadystatechange = function () {
+            if (x.readyState !== 4) return;
+            if (x.status >= 200 && x.status < 300) {
+              try {
+                var j = JSON.parse(x.responseText || "{}");
+                if (ingestThemeFromHealth(j)) return;
+              } catch (e) {}
+            }
+            next();
+          };
+          x.ontimeout = function () { next(); };
+          x.onerror = function () { next(); };
+          try { x.send(); } catch (e) { next(); }
+        }
+        next();
+      }
+
+      function beginDeviceSearch(palm, preferFirst) {
+        failed = false;
+        ipMode = false;
+        if (wrapEl) wrapEl.className = "wrap";
+        if (ipPanelEl) ipPanelEl.className = "ip-panel";
+        resetLauncherTheme();
+        tryFetchThemeFromKnown();
+        showPulse(true);
+        showTypeIpButton(true);
+        showMacIpHelp(false);
+        setStatus("Looking for Mac", "Searching your network…");
+        showPulse(true);
+        var list = loadDevices();
+        if (preferFirst) {
+          var pref = normalizeOrigin(preferFirst);
+          if (pref) {
+            var next = [pref];
+            for (var i = 0; i < list.length; i++) {
+              if (list[i] !== pref) next.push(list[i]);
+            }
+            list = next;
+            rememberDevice(pref);
+          }
+        }
+        if (!list.length) {
+          stayLooking("Searching your network… · press OK to type Mac IP");
+          return;
+        }
+        probeDevices(list, palm, 0);
+      }
+
+      function start(params) {
+        pendingPlay = playPayload(params);
+        var fromMac = originFromParams(params);
+        beginDeviceSearch(pendingPlay, fromMac);
+      }
+
+      function paintIpField() {
+        if (!ipFieldEl) return;
+        ipFieldEl.className = "ip-field" + (ipFullMode ? " is-full" : "");
+        if (ipTailEl) ipTailEl.innerHTML = ipDraft || (ipFullMode ? "" : "_");
+      }
+
+      function paintIpPad() {
+        if (!ipPadEl) return;
+        var rows = ipRows();
+        var connectFocused = false;
+        var html = '<div class="ip-pad-main">';
+        for (var r = 0; r < rows.length; r++) {
+          html += '<div class="ip-row">';
+          var row = rows[r];
+          for (var c = 0; c < row.length; c++) {
+            var label = row[c];
+            if (label === "CONNECT") {
+              if (r === ipRow && c === ipCol) connectFocused = true;
+              continue;
+            }
+            var cls = "ip-key";
+            if (label === "DEL" || label === "0") cls += " is-bottom";
+            if (
+              label === "CLR" ||
+              label === "FULL" ||
+              label === "QUICK" ||
+              label === "."
+            ) {
+              cls += " is-wide";
+            }
+            if (r === ipRow && c === ipCol) cls += " is-focus";
+            var shown = label === "DEL" ? "⌫" : label;
+            html +=
+              '<span class="' +
+              cls +
+              '" role="button" tabindex="-1" data-r="' +
+              r +
+              '" data-c="' +
+              c +
+              '">' +
+              shown +
+              "</span>";
+          }
+          html += "</div>";
+        }
+        html += "</div>";
+        var sendCls = "ip-key is-connect";
+        if (themeAccent) sendCls += " is-themed";
+        if (connectFocused || (rows[ipRow] && rows[ipRow][ipCol] === "CONNECT")) {
+          sendCls += " is-focus";
+        }
+        // One tall arrow filling the right side of the whole pad.
+        html +=
+          '<span class="' +
+          sendCls +
+          '" role="button" tabindex="-1" data-r="0" data-c="3" aria-label="Connect">→</span>';
+        ipPadEl.innerHTML = html;
+      }
+
+      function onIpPadActivate(ev) {
+        if (!ipMode || !ipPadEl) return;
+        var t = ev.target;
+        while (t && t !== ipPadEl && !(t.getAttribute && t.getAttribute("data-r"))) {
+          t = t.parentNode;
+        }
+        if (!t || t === ipPadEl) return;
+        var r = Number(t.getAttribute("data-r"));
+        var c = Number(t.getAttribute("data-c"));
+        if (!isFinite(r) || !isFinite(c)) return;
+        ipRow = r;
+        ipCol = c;
+        paintIpPad();
+        activateIpKey();
+        if (ev.preventDefault) ev.preventDefault();
+        try {
+          if (document.body && document.body.focus) document.body.focus();
+        } catch (e) {}
+      }
+
+      function ensureIpPad() {
+        paintIpField();
+        paintIpPad();
+      }
+
+      function openIpEntry() {
+        failed = false;
+        ipMode = true;
+        ipFullMode = true;
+        ipDraft = "";
+        ipRow = 0;
+        ipCol = 0;
+        if (wrapEl) wrapEl.className = "wrap";
+        showTypeIpButton(false);
+        showPulse(false);
+        setLookingAnim(false);
+        showMacIpHelp(true);
+        tryFetchThemeFromKnown();
+        if (ipPanelEl) ipPanelEl.className = "ip-panel is-on";
+        setStatus(
+          "Type Mac IP",
+          "Type the full IP from Mac → Type this on the TV (QUICK = 192.168.1.x)."
+        );
+        ensureIpPad();
+      }
+
+      function currentIpString() {
+        if (ipFullMode) return ipDraft;
+        return IP_PREFIX + ipDraft;
+      }
+
+      function tryManualConnect() {
+        var origin = normalizeOrigin(currentIpString());
+        if (!origin) {
+          setStatus(
+            "Invalid IP",
+            ipFullMode
+              ? "Enter a full address like 10.0.0.12"
+              : "Enter 1–3 digits after 192.168.1."
+          );
+          return;
+        }
+        setStatus("Connecting to device…", hostLabel(origin));
+        probe(origin, function (ok) {
+          if (ok) {
+            go(origin, pendingPlay);
+            return;
+          }
+          showMacIpHelp(true);
+          setStatus(
+            "Could not reach " + hostLabel(origin),
+            "Keep Oxidesync open on the Mac, then Connect → again."
+          );
+        });
+      }
+
+      function activateIpKey() {
+        var rows = ipRows();
+        var row = rows[ipRow] || [];
+        var key = row[ipCol];
+        if (!key) return;
+        if (key === "FULL") {
+          ipFullMode = true;
+          ipDraft = "";
+          ipRow = 0;
+          ipCol = 0;
+          setStatus("Full IP", "Type the whole address, then press →.");
+          ensureIpPad();
+          return;
+        }
+        if (key === "QUICK") {
+          ipFullMode = false;
+          ipDraft = "";
+          ipRow = 0;
+          ipCol = 0;
+          setStatus("Add device", "Enter the last number, then press →.");
+          ensureIpPad();
+          return;
+        }
+        if (key === "DEL") {
+          ipDraft = ipDraft.slice(0, -1);
+        } else if (key === "CLR") {
+          ipDraft = "";
+        } else if (key === "CONNECT") {
+          tryManualConnect();
+          return;
+        } else if (ipFullMode) {
+          if (ipDraft.length < 20) ipDraft += key;
+        } else if (/^[0-9]$/.test(key) && ipDraft.length < 3) {
+          ipDraft += key;
+        }
+        paintIpField();
+        paintIpPad();
+      }
+
+      var okHintEl = document.getElementById("ok-hint");
+
+      function hideMagicCursor() {
+        try {
+          if (window.PalmSystem && PalmSystem.cursor && PalmSystem.cursor.setVisibility) {
+            PalmSystem.cursor.setVisibility(false);
+          }
+        } catch (e) {}
+        try {
+          if (window.webOSSystem && webOSSystem.setCursorVisibility) {
+            webOSSystem.setCursorVisibility(false);
+          }
+        } catch (e) {}
+      }
+
+      function focusTypeIpButton() {
+        paintActionFocus();
+        if (btnEnterIp) {
+          btnEnterIp.textContent = "Type Mac IP";
+          btnEnterIp.className =
+            "btn is-focus" + (themeAccent ? " is-themed" : "");
+        }
+        if (okHintEl) {
+          okHintEl.style.display =
+            actionsEl && actionsEl.style.display === "none" ? "none" : "block";
+        }
+        // Keep document focus so webOS delivers D-pad / OK keydowns.
+        try {
+          if (document.body && document.body.focus) document.body.focus();
+        } catch (e) {}
+        try {
+          if (btnEnterIp && btnEnterIp.focus) btnEnterIp.focus();
+        } catch (e2) {}
+        hideMagicCursor();
+      }
+
+      // Same key model as tv-lite-home: keyCode only, keydown only.
+      function onKey(ev) {
+        var key = ev.keyCode || ev.which || 0;
+
+        if (ipMode) {
+          var rows = ipRows();
+          var row = rows[ipRow] || [];
+          // Hardware number keys (top row + numpad) type digits directly.
+          var digit = -1;
+          if (key >= 48 && key <= 57) digit = key - 48;
+          else if (key >= 96 && key <= 105) digit = key - 96;
+          if (digit >= 0) {
+            if (ipFullMode) {
+              if (ipDraft.length < 20) ipDraft += String(digit);
+            } else if (ipDraft.length < 3) {
+              ipDraft += String(digit);
+            }
+            paintIpField();
+            paintIpPad();
+            ev.preventDefault();
+            return;
+          }
+          if (key === 37) {
+            ipCol = ipCol > 0 ? ipCol - 1 : row.length - 1;
+            paintIpPad();
+            ev.preventDefault();
+          } else if (key === 39) {
+            ipCol = ipCol < row.length - 1 ? ipCol + 1 : 0;
+            paintIpPad();
+            ev.preventDefault();
+          } else if (key === 38) {
+            if (ipRow > 0) {
+              ipRow -= 1;
+              var prev = rows[ipRow] || [];
+              if (ipCol >= prev.length) ipCol = prev.length - 1;
+            }
+            paintIpPad();
+            ev.preventDefault();
+          } else if (key === 40) {
+            if (ipRow < rows.length - 1) {
+              ipRow += 1;
+              var next = rows[ipRow] || [];
+              if (ipCol >= next.length) ipCol = next.length - 1;
+            }
+            paintIpPad();
+            ev.preventDefault();
+          } else if (key === 13) {
+            activateIpKey();
+            ev.preventDefault();
+          } else if (key === 461 || key === 8 || key === 27) {
+            // Backspace deletes a digit; Back/Esc stay on the pad.
+            if (key === 8 && ipDraft.length) {
+              ipDraft = ipDraft.slice(0, -1);
+              paintIpField();
+              paintIpPad();
+            }
+            ev.preventDefault();
+          }
+          return;
+        }
+
+        // Looking-for-Mac: Type Mac IP is always the selected target.
+        // OK / Enter opens the keypad immediately (no need to move focus).
+        if (key === 13) {
+          openIpEntry();
+          ev.preventDefault();
+          return;
+        }
+        if (key === 40 || key === 38 || key === 37 || key === 39) {
+          showTypeIpButton(true);
+          focusTypeIpButton();
+          ev.preventDefault();
+          return;
+        }
+        if (key === 461 || key === 8 || key === 27) {
+          openIpEntry();
+          ev.preventDefault();
+        }
+      }
+
+      function onTypeIpActivate(ev) {
+        if (ipMode) return;
+        openIpEntry();
+        if (ev && ev.preventDefault) ev.preventDefault();
+      }
+
+      if (btnEnterIp) {
+        btnEnterIp.onclick = onTypeIpActivate;
+      }
+      if (actionsEl) {
+        actionsEl.onclick = onTypeIpActivate;
+      }
+      if (ipPadEl) {
+        ipPadEl.onclick = onIpPadActivate;
+        // webOS Magic Remote often fires click; also catch pointerup.
+        ipPadEl.onmouseup = onIpPadActivate;
+      }
+
+      try {
+        document.body.setAttribute("tabindex", "0");
+      } catch (e) {}
+
+      document.addEventListener("keydown", onKey, true);
+      hideMagicCursor();
+      resetLauncherTheme();
+      showTypeIpButton(true);
+      focusTypeIpButton();
+      setTimeout(function () {
+        start(readLaunchParams() || {});
+        if (!ipMode) {
+          showTypeIpButton(true);
+          focusTypeIpButton();
+        }
+      }, 200);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "format": "oxidesync-theme",
+  "version": 1,
+  "id": "example-theme",
+  "name": "Example Theme",
+  "themeVersion": "0.1.0",
+  "description": "Template only. Copy this folder, rename the id, replace styles.css, and add at least three real screenshots. Do not add this stub to registry.json.",
+  "author": "your-github-username",
+  "license": "MIT",
+  "preview": {
+    "bg": "#050508",
+    "surface": "#0c0c14",
+    "accent": "#3b82f6",
+    "text": "#f8fafc"
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/01-home.svg",
+      "caption": "Home catalog (replace with a real PNG/WebP capture)"
+    },
+    {
+      "file": "screenshots/02-player.svg",
+      "caption": "Player chrome (replace with a real PNG/WebP capture)"
+    },
+    {
+      "file": "screenshots/03-settings.svg",
+      "caption": "Settings (replace with a real PNG/WebP capture)"
+    }
+  ]
+}
