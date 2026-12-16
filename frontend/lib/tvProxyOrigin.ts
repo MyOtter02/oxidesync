@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/ngrok";
 
 const DEFAULT_TV_PROXY_PORT = 3005;
 const DEVICES_KEY = "oxidesync_devices_v1";
+const STORE_KEY = "oxidesync_mac_origin_v1";
 
 /** Resolve Mac TV proxy origin (:3005) for LAN sync / remote. */
 export function bakedTvOrigin(): string {
@@ -25,6 +26,10 @@ export function storedTvMacOrigin(): string | null {
         }
       }
     }
+    const legacy = (localStorage.getItem(STORE_KEY) || "")
+      .trim()
+      .replace(/\/$/, "");
+    if (/^https?:\/\//i.test(legacy)) return legacy;
   } catch {
     /* ignore */
   }

@@ -359,7 +359,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
   const onSendMacIp = async () => {
     setBusy(true);
     setError(null);
-    setMessage("Sending this computer’s LAN IP to the TV…");
+    setMessage("Sending this Mac’s IP to the TV…");
     try {
       const ip = (proxy?.lan_ip || "").trim();
       const result = await sendMacIpToTv({
@@ -367,7 +367,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
       });
       setMessage(result.detail || result.message);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not send LAN IP");
+      setError(e instanceof Error ? e.message : "Could not send Mac IP");
     } finally {
       setBusy(false);
     }
@@ -376,7 +376,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
   const onInstall = async () => {
     if (proxy?.node_available === false) {
       setError(
-        "Node.js is missing. Install the runtime tools first, then retry Playwright."
+        "Node.js is missing. Use Install Homebrew + Node first, then retry Playwright."
       );
       return;
     }
@@ -419,7 +419,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
       }
       if (job.phase === "success") {
         setBrewProgress(100);
-        setMessage(job.message || "Node.js tools ready");
+        setMessage(job.message || "Homebrew + Node ready");
         setBrewPasswordPrompt(false);
         setMacPassword("");
         setError(null);
@@ -433,7 +433,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
         return;
       }
       if (job.phase === "failed") {
-        setError(job.message || "Tool install failed");
+        setError(job.message || "Homebrew install failed");
         setBrewPhase(null);
         setBrewProgress(0);
         setBrewElapsed(0);
@@ -456,12 +456,12 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
 
   const onInstallBrewWithPassword = async () => {
     if (!macPassword.trim() && proxy?.brew_available === false) {
-      setError("Enter your login password to continue.");
+      setError("Enter your Mac login password to continue.");
       return;
     }
     setBrewPasswordPrompt(false);
     setError(null);
-    setMessage("Installing runtime tools…");
+    setMessage("Installing Homebrew tools…");
     try {
       await startBrewSetupInstall({
         password: macPassword,
@@ -470,7 +470,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
       void pollBrewInstall();
     } catch (e) {
       const err = e as Error & { needsPassword?: boolean };
-      setError(err.message || "Tool install failed");
+      setError(err.message || "Homebrew install failed");
       setBusy(false);
       if (err.needsPassword) {
         setBrewPasswordPrompt(true);
@@ -518,24 +518,25 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
       return;
     }
     setError(null);
-    // macOS Homebrew needs a login password; Windows winget uses UAC instead.
-    if (warp?.needs_password) {
-      setMacPassword("");
-      setWarpPasswordPrompt(true);
-      return;
-    }
-    void onInstallWarpDirect();
+    setMacPassword("");
+    setWarpPasswordPrompt(true);
   };
 
-  const onInstallWarpDirect = async (password?: string) => {
+  const onInstallWarpWithPassword = async () => {
     if (getWarpInstallState().running) {
       setMessage("WARP install already running in the background");
       return;
     }
+    if (!macPassword.trim()) {
+      setError("Enter your Mac login password to continue.");
+      return;
+    }
+    const password = macPassword;
+    setMacPassword("");
     setWarpPasswordPrompt(false);
     setError(null);
     setMessage(
-      "WARP install running in the background — approve UAC if prompted"
+      "WARP install running in the background — safe to leave Settings"
     );
     try {
       await startWarpInstallBackground(password);
@@ -549,23 +550,13 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
       });
     } catch (e) {
       const needsPw =
-        e instanceof WarpInstallError ? e.needsPassword : false;
+        e instanceof WarpInstallError ? e.needsPassword : true;
       setError(e instanceof Error ? e.message : "WARP install failed");
       if (needsPw) {
         setMacPassword("");
         setWarpPasswordPrompt(true);
       }
     }
-  };
-
-  const onInstallWarpWithPassword = async () => {
-    if (!macPassword.trim()) {
-      setError("Enter your login password to continue.");
-      return;
-    }
-    const password = macPassword;
-    setMacPassword("");
-    await onInstallWarpDirect(password);
   };
 
   const onConnectWarp = async () => {
@@ -615,13 +606,6 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
   const chromiumReady = Boolean(proxy?.playwright_ready);
   const browserReady = Boolean(proxy?.browser_ready);
   const needsChromium = !browserReady;
-  const isAppleHost =
-    typeof navigator !== "undefined" &&
-    (/Mac|iPhone|iPad/i.test(navigator.platform || "") ||
-      /Macintosh/i.test(navigator.userAgent || ""));
-  const needsRuntimeTools =
-    proxy?.node_available === false ||
-    (isAppleHost && proxy?.brew_available === false);
 
   return (
     <div className={`solo-tv-proxy-panel ${compact ? "is-compact" : ""}`}>
@@ -632,10 +616,10 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
               <IconProxy />
             </span>
             <div>
-              <h3 className="solo-tv-proxy-title">TV proxy</h3>
+              <h3 className="solo-tv-proxy-title">Mac TV proxy</h3>
               <p className="solo-tv-proxy-copy">
-                Streams for the TV go through this computer. Chromium stream
-                browser is recommended for reliable TV resolve.
+                Streams for the TV go through this Mac. Chromium stream browser
+                is recommended for reliable TV resolve.
               </p>
             </div>
           </div>
@@ -662,47 +646,38 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
         </p>
       )}
 
-      {needsRuntimeTools && (
+      {(proxy?.brew_available === false || proxy?.node_available === false) && (
         <div className="solo-tv-proxy-field">
-          <span className="solo-tv-proxy-label">Runtime tools</span>
+          <span className="solo-tv-proxy-label">Homebrew tools</span>
           <span className="solo-tv-proxy-hint">
-            {isAppleHost
-              ? "This computer needs Homebrew + Node for Playwright, WARP, and the TV proxy. One button installs both."
-              : "This computer needs Node.js for Playwright, WARP, and the TV proxy. Install Node.js 22+, then restart Oxidesync."}
+            Fresh Macs need Homebrew + Node for Playwright, WARP, and the TV
+            proxy. One button installs both.
           </span>
-          {isAppleHost ? (
-            <ProgressActionButton
-              mode={
-                brewPhase === "install"
-                  ? "running"
-                  : brewPasswordPrompt
-                    ? "password"
-                    : "idle"
-              }
-              progress={brewProgress}
-              elapsedSec={brewElapsed}
-              label="Install Homebrew + Node"
-              runningLabel="Installing runtime tools"
-              blocked={busy && brewPhase !== "install"}
-              icon={<IconDownload />}
-              password={macPassword}
-              onPasswordChange={setMacPassword}
-              onPasswordSubmit={() => void onInstallBrewWithPassword()}
-              onPasswordCancel={() => {
-                setBrewPasswordPrompt(false);
-                setMacPassword("");
-                setError(null);
-              }}
-              passwordLabel="Password needed to install tools"
-              passwordPlaceholder="Login password"
-              onClick={onInstallBrewClick}
-            />
-          ) : (
-            <p className="solo-tv-proxy-status is-warn">
-              Download Node.js from nodejs.org, or install via winget / apt /
-              your package manager — then restart the app.
-            </p>
-          )}
+          <ProgressActionButton
+            mode={
+              brewPhase === "install"
+                ? "running"
+                : brewPasswordPrompt
+                  ? "password"
+                  : "idle"
+            }
+            progress={brewProgress}
+            elapsedSec={brewElapsed}
+            label="Install Homebrew + Node"
+            runningLabel="Installing Homebrew tools"
+            blocked={busy && brewPhase !== "install"}
+            icon={<IconDownload />}
+            password={macPassword}
+            onPasswordChange={setMacPassword}
+            onPasswordSubmit={() => void onInstallBrewWithPassword()}
+            onPasswordCancel={() => {
+              setBrewPasswordPrompt(false);
+              setMacPassword("");
+              setError(null);
+            }}
+            passwordLabel="Password needed to install Homebrew"
+            onClick={onInstallBrewClick}
+          />
         </div>
       )}
 
@@ -815,7 +790,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
           Active: {warp?.connected ? "WARP" : proxy?.egress_proxy || "direct"}
           {proxy?.privacy_egress ? " · privacy on" : ""}
           {proxy?.lan_ip && proxy.lan_ip !== "127.0.0.1"
-            ? ` · LAN IP ${proxy.lan_ip}`
+            ? ` · Mac IP ${proxy.lan_ip}`
             : ""}
         </p>
       )}
@@ -846,7 +821,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
           disabled={busy || !proxy?.lan_ip || proxy.lan_ip === "127.0.0.1"}
           onClick={() => void onSendMacIp()}
         >
-          {busy ? "Sending…" : "Send LAN IP to TV"}
+          {busy ? "Sending…" : "Send Mac IP to TV"}
         </button>
       </div>
 
@@ -1034,8 +1009,8 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
                   <>
                     <p className="solo-tv-proxy-hint">
                       Default privacy path for desktop + TV. WARP tunnels this
-                      computer through Cloudflare with no router setup. Install
-                      runs in the background — you can leave Settings anytime.
+                      Mac through Cloudflare with no router setup. Install runs
+                      in the background — you can leave Settings anytime.
                     </p>
                     <p className="solo-tv-proxy-meta">
                       {warp?.connected
@@ -1043,7 +1018,7 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
                         : warp?.installed
                           ? "WARP installed · not connected"
                           : "WARP not installed"}
-                      {warp?.brew_available ? " · tools ready" : ""}
+                      {warp?.brew_available ? " · Homebrew ready" : ""}
                     </p>
                     {warp?.hint && (
                       <p className="solo-tv-proxy-status is-warn">{warp.hint}</p>
@@ -1090,7 +1065,6 @@ export function TvProxyPanel({ compact = false }: TvProxyPanelProps) {
                           setError(null);
                         }}
                         passwordLabel="Password needed to install WARP"
-                        passwordPlaceholder="Login password"
                         onClick={onInstallWarpClick}
                       />
                     )}

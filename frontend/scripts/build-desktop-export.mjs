@@ -89,12 +89,11 @@ spawnSync("node", [join(__dirname, "link-plugin-deps.mjs")], {
 });
 
 const result = spawnSync(
-  process.platform === "win32" ? "npx.cmd" : "npx",
+  "npx",
   ["next", "build"],
   {
     cwd: frontendDir,
     stdio: "inherit",
-    shell: process.platform === "win32",
     env: {
       ...process.env,
       DESKTOP_BUILD: "1",

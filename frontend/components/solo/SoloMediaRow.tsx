@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 
 import type { CatalogItem } from "@/lib/catalog";
-import { useDragScroll } from "@/hooks/useDragScroll";
 import { isWebOsBuild } from "@/lib/webos";
 import { SoloMediaCard } from "./SoloMediaCard";
 
@@ -38,7 +37,6 @@ export function SoloMediaRow({
   endSlot,
 }: SoloMediaRowProps) {
   const tv = isWebOsBuild();
-  const scrollerRef = useDragScroll<HTMLDivElement>({ enabled: !tv });
   const visible = ranked ? items.slice(0, 10) : items;
   const tagsZone = tvZone ? `${tvZone}-tags` : undefined;
   const cardsZone = tvZone ? `${tvZone}-cards` : tvZone;
@@ -88,7 +86,6 @@ export function SoloMediaRow({
       )}
       <div className="solo-row-track">
         <div
-          ref={scrollerRef}
           className={`solo-row-scroller ${ranked ? "solo-row-scroller-ranked" : ""}`}
           data-tv-zone={cardsZone}
         >

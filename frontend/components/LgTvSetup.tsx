@@ -44,7 +44,7 @@ const STORAGE_KEY = "oxidesync_lg_setup_v1";
 
 type SetupPath = "full" | "installed";
 
-/** One screen = one job. */
+/** One screen = one job. Legacy ids remap in normalizeStep. */
 type StepId =
   | "welcome"
   | "dev-mode"
@@ -69,12 +69,28 @@ const INSTALLED_STEPS: StepId[] = [
   "done",
 ];
 
+const LEGACY_STEP: Record<string, StepId> = {
+  welcome: "welcome",
+  signup: "dev-mode",
+  "install-dev": "dev-mode",
+  "login-dev": "dev-mode",
+  checkboxes: "dev-mode",
+  "dev-mode": "dev-mode",
+  credentials: "connect",
+  connect: "connect",
+  cli: "install",
+  "install-solo": "install",
+  install: "install",
+  proxy: "proxy",
+  done: "done",
+};
+
 function normalizeStep(
   raw: string | undefined,
   path: SetupPath
 ): StepId {
   const list = stepsFor(path);
-  const mapped = (raw as StepId | undefined) || "welcome";
+  const mapped = raw ? LEGACY_STEP[raw] ?? "welcome" : "welcome";
   return list.includes(mapped) ? mapped : "welcome";
 }
 
@@ -206,7 +222,7 @@ async function postAction(path: string, body?: unknown): Promise<ActionResult> {
     const msg = err instanceof Error ? err.message : String(err);
     if (/load failed|failed to fetch|backend offline/i.test(msg)) {
       throw new Error(
-        "Could not reach Oxidesync on this computer. Restart the desktop app, then Connect again."
+        "Could not reach Oxidesync on this Mac. Restart the desktop app, then Connect again."
       );
     }
     throw err;
@@ -598,7 +614,7 @@ export function LgTvSetup({
       // Proxy may already be up from a previous Connect — don't block on it.
       if (!proxy?.running) {
         try {
-          setInfo("Starting TV proxy…");
+          setInfo("Starting Mac TV proxy…");
           const nextProxy = await withTimeout(
             startProxy(),
             15_000,
@@ -703,14 +719,14 @@ export function LgTvSetup({
   const macIsHomePrefix = /^192\.168\.1\.\d{1,3}$/.test(macIp);
   const onSendMacIp = () =>
     void runLocked("send-ip", async (alive) => {
-      setInfo("Sending this computer’s LAN IP to the TV…");
+      setInfo("Sending this Mac’s IP to the TV…");
       const result = await withTimeout(
         sendMacIpToTv({
           ip: macIp && macIp !== "127.0.0.1" ? macIp : undefined,
           device: addNew ? undefined : deviceId.trim() || undefined,
         }),
         20_000,
-        "Sending LAN IP"
+        "Sending Mac IP"
       );
       if (!alive()) return;
       setInfo(result.detail || result.message);
@@ -737,15 +753,15 @@ export function LgTvSetup({
           mode={action === "send-ip" ? "running" : "idle"}
           progress={action === "send-ip" ? progress : 0}
           elapsedSec={action === "send-ip" ? elapsedSec : 0}
-          label="Send LAN IP to TV"
-          runningLabel="Sending LAN IP"
+          label="Send Mac IP to TV"
+          runningLabel="Sending Mac IP"
           blocked={busy && action !== "send-ip"}
           onClick={onSendMacIp}
         />
       </div>
     ) : (
       <div className="border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-mono text-[11px] text-amber-200">
-        Start the proxy below to show this computer’s LAN IP.
+        Start the proxy below to show this Mac’s IP.
       </div>
     );
 
@@ -775,7 +791,7 @@ export function LgTvSetup({
       case "dev-mode":
         return "Turn on Developer Mode";
       case "connect":
-        return "Connect this computer to the TV";
+        return "Connect this Mac to the TV";
       case "install":
         return "Install OxideSolo on the TV";
       case "proxy":
@@ -919,7 +935,7 @@ export function LgTvSetup({
             onClick={() => requestConfirm("install-default")}
           />
           <p className="font-mono text-[10px] text-gray-500">
-            Light loads UI from this computer. Default is the full offline package.
+            Light loads UI from this Mac. Default is the full offline package.
           </p>
         </div>
       )}
@@ -1033,7 +1049,7 @@ export function LgTvSetup({
                 checked={keyServerOn}
                 onChange={setKeyServerOn}
                 title="Key Server → ON"
-                hint="Needed so this computer can pair. Keep it on for the next step."
+                hint="Needed so this Mac can pair. Keep it on for the next step."
               />
             </div>
             <p className="font-mono text-[10px] text-gray-500">
@@ -1177,7 +1193,7 @@ export function LgTvSetup({
               </>
             )}
             <p className="font-mono text-[10px] text-gray-500">
-              Light loads UI from this computer. Default is the full offline package.
+              Light loads UI from this Mac. Default is the full offline package.
             </p>
           </div>
         )}
@@ -1185,7 +1201,7 @@ export function LgTvSetup({
         {step === "proxy" && (
           <div className="space-y-3">
             <p className="font-body text-sm leading-relaxed text-gray-300">
-              The TV plays through this computer. Start the proxy, then use the IP
+              The TV plays through this Mac. Start the proxy, then use the IP
               below in OxideSolo on the TV.
             </p>
             {!proxy?.script_found && (
@@ -1229,7 +1245,7 @@ export function LgTvSetup({
           <div className="space-y-3">
             <p className="font-body text-sm leading-relaxed text-gray-300">
               Open <strong className="text-gray-100">OxideSolo</strong> on the
-              TV and play. Leave this computer on the same Wi-Fi.
+              TV and play. Leave this Mac on the same Wi-Fi.
             </p>
             {macIpCard}
             <div className="flex flex-col gap-2 sm:flex-row">

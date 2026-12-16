@@ -343,7 +343,7 @@ export async function checkTvReady(
       ok: false,
       issue: "proxy_down",
       message:
-        "TV proxy is offline. Open Oxidesync on this computer and start the TV proxy from Settings → TV setup.",
+        "TV proxy is offline. Open Oxidesync on this Mac and start the TV proxy from Settings → TV setup.",
       pairing,
       proxy: null,
     };
@@ -355,7 +355,7 @@ export async function checkTvReady(
       ok: false,
       issue: "proxy_down",
       message:
-        "TV proxy is offline. Start it here, or open Oxidesync on this computer and start the proxy from Settings → TV setup.",
+        "TV proxy is offline. Start it here, or open Oxidesync on this Mac and start the proxy from Settings → TV setup.",
       pairing,
       proxy,
     };

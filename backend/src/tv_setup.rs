@@ -299,7 +299,7 @@ fn looks_like_ssh_passphrase_error(out: &str) -> bool {
 
 fn ssh_auth_repair_hint(device: &str) -> String {
     format!(
-        "TV SSH key for `{device}` is missing the correct Developer Mode passphrase (or the key is stale). Open Developer Mode on the TV, turn Key Server ON, copy the current 6-character passphrase, then reconnect that TV in Settings → TV setup. After that, try Send LAN IP again."
+        "TV SSH key for `{device}` is missing the correct Developer Mode passphrase (or the key is stale). Open Developer Mode on the TV, turn Key Server ON, copy the current 6-character passphrase, then reconnect that TV in Settings → TV setup. After that, try Send Mac IP again."
     )
 }
 
@@ -404,7 +404,7 @@ pub async fn tv_setup_cli_status() -> Json<CliStatus> {
     let ipk = find_ipk();
     let error = if cli_env::find_node().is_none() {
         Some(
-            "Node.js not found on this computer. Install from https://nodejs.org (or `brew install node` on macOS)."
+            "Node.js not found on this Mac. Install from https://nodejs.org or `brew install node`."
                 .into(),
         )
     } else {
@@ -648,7 +648,7 @@ pub async fn tv_setup_pair_device(
             invalidate_ares_device_cache();
             Ok(Json(SetupActionResult {
                 ok: true,
-                message: "TV connected — LAN address sent to OxideSolo".into(),
+                message: "TV connected — Mac address sent to OxideSolo".into(),
                 detail: Some(msg),
             }))
         }
@@ -717,7 +717,7 @@ fn home_lan_ip_for_tv() -> Result<String, String> {
         }
     }
     Err(
-        "Could not find this computer’s Wi‑Fi IP (192.168.x / 10.x / 172.16–31.x). Connect to the same Wi‑Fi or hotspot as the TV, then retry."
+        "Could not find this Mac’s Wi‑Fi IP (192.168.x / 10.x / 172.16–31.x). Connect to the same Wi‑Fi or hotspot as the TV, then retry."
             .into(),
     )
 }
@@ -784,7 +784,7 @@ fn launch_with_mac_origin(device: &str, lan_ip: &str) -> Result<String, String> 
     if code != 0 {
         return Err(map_ares_launch_error(
             device,
-            "ares-launch (send LAN IP)",
+            "ares-launch (send Mac IP)",
             &out,
         ));
     }
@@ -870,7 +870,7 @@ pub async fn tv_setup_install_app(
         let _ = launch_oxidesolo(&device);
         let kind = ipk_variant_label(variant);
         Ok(format!(
-            "Installed OxideSolo {kind} on {device}: {}\n{}\nOpen OxideSolo — connect a device (LAN IP) from LG TV setup.",
+            "Installed OxideSolo {kind} on {device}: {}\n{}\nOpen OxideSolo — connect a device (Mac IP) from LG TV setup.",
             ipk.display(),
             out
         ))
@@ -940,7 +940,7 @@ pub async fn tv_setup_send_mac_ip(
 
         let origin = launch_with_mac_origin(&device, &lan_ip)?;
         Ok(format!(
-            "Sent TV proxy {origin} to {device}. OxideSolo should open home on that address."
+            "Sent Mac proxy {origin} to {device}. OxideSolo should open home on that address."
         ))
     })
     .await
@@ -949,7 +949,7 @@ pub async fn tv_setup_send_mac_ip(
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(SetupActionResult {
                 ok: false,
-                message: format!("Send LAN IP task failed: {e}"),
+                message: format!("Send Mac IP task failed: {e}"),
                 detail: None,
             }),
         )
@@ -958,7 +958,7 @@ pub async fn tv_setup_send_mac_ip(
     match result {
         Ok(detail) => Ok(Json(SetupActionResult {
             ok: true,
-            message: "LAN IP sent to TV".into(),
+            message: "Mac IP sent to TV".into(),
             detail: Some(detail),
         })),
         Err(e) => Err((
@@ -1666,7 +1666,7 @@ fn remove_device_sync(name: &str) -> Result<String, String> {
         let pub_key = home.join(".ssh").join(format!("{name}_webos.pub"));
         let _ = std::fs::remove_file(pub_key);
     }
-    Ok(format!("Removed {name} from this computer."))
+    Ok(format!("Removed {name} from this Mac."))
 }
 
 /// POST /api/tv-setup/devices/remove — unpair a home TV from this Mac.
@@ -1994,14 +1994,14 @@ pub async fn tv_setup_dev_credentials(
             } else {
                 Some(passphrase)
             },
-            message: "Stored Developer Mode credentials from this computer.".into(),
+            message: "Stored Developer Mode credentials from this Mac.".into(),
         }),
         None => Json(DevCredentialsStatus {
             ok: false,
             device,
             ip: None,
             passphrase: None,
-            message: "No stored Developer Mode passphrase on this computer. Reconnect the TV.".into(),
+            message: "No stored Developer Mode passphrase on this Mac. Reconnect the TV.".into(),
         }),
     }
 }

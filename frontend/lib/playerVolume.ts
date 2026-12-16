@@ -1,6 +1,7 @@
 import { getBrowserStorage } from "@/lib/browserStorage";
 
 const STORAGE_KEY = "watchparty_player_volume";
+const LEGACY_KEY = "watchparty_volume";
 
 export interface PlayerVolumeState {
   volume: number;
@@ -29,6 +30,14 @@ export function loadPlayerVolume(): PlayerVolumeState {
       }
     } catch {
       /* fall through */
+    }
+  }
+
+  const legacy = storage.getItem(LEGACY_KEY);
+  if (legacy) {
+    const volume = parseFloat(legacy);
+    if (Number.isFinite(volume)) {
+      return { volume: clampVolume(volume), muted: false };
     }
   }
 

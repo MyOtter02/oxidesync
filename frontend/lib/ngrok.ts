@@ -40,7 +40,7 @@ export function friendlyNetworkError(err: unknown, fallback?: string): Error {
   ) {
     return new Error(
       fallback ||
-        "Could not reach Oxidesync on this computer (backend offline). Restart the app, then try again."
+        "Could not reach Oxidesync on this Mac (backend offline). Restart the app, then try again."
     );
   }
   return err instanceof Error ? err : new Error(raw || fallback || "Request failed");

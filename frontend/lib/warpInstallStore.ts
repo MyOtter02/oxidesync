@@ -98,7 +98,7 @@ export function subscribeWarpInstall(listener: Listener): () => void {
 
 /** Kick off background install; returns immediately after the server accepts the job. */
 export async function startWarpInstallBackground(
-  password?: string
+  password: string
 ): Promise<void> {
   state = {
     ...state,

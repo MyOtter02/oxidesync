@@ -102,7 +102,6 @@ export function SoloMediaCard({
                   src={item.poster_url}
                   alt=""
                   loading="lazy"
-                  draggable={false}
                 />
               ) : (
                 <div className="solo-poster-empty">

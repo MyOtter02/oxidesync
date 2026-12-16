@@ -66,7 +66,7 @@ const ngrokSkipScript = `(function(){try{var h=location.hostname;if(h.indexOf("n
 const tvBootScript = `(function(){try{var ua=/Web0S|webOS|WebOS|SmartTV|Smart-TV|LG Browser|NetCast/i.test(navigator.userAgent);var q=/(?:^|[?&])tv=1(?:&|$)/.test(location.search);var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}if(!(ua||q||framed))return;document.documentElement.classList.add("webos-tv");window.__OXIDE_TV__=1;try{sessionStorage.setItem("oxide_tv","1");}catch(e){}if(!q){var u=new URL(location.href);u.searchParams.set("tv","1");history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}})();`;
 
 /** Desktop builds must never enter TV remote mode (clears stale session flags). */
-const desktopBootScript = `(function(){try{document.documentElement.classList.remove("webos-tv");document.documentElement.classList.add("oxide-desktop");delete window.__OXIDE_TV__;sessionStorage.removeItem("oxide_tv");}catch(e){}})();`;
+const desktopBootScript = `(function(){try{document.documentElement.classList.remove("webos-tv");delete window.__OXIDE_TV__;sessionStorage.removeItem("oxide_tv");}catch(e){}})();`;
 
 const isDesktopPublic = process.env.NEXT_PUBLIC_DESKTOP === "1";
 const isWebOsPublic = process.env.NEXT_PUBLIC_WEBOS === "1";

@@ -165,9 +165,9 @@ export function SoloDesktopSettings({
           ) : tab === "proxy" ? (
             <div className="solo-settings-section solo-settings-plugins solo-settings-proxy">
               <p className="solo-settings-lead">
-                Start and manage the TV proxy that streams to webOS. Chromium is
-                required for stream resolve and recommended for TV proxy. Shared
-                across all profiles on this device.
+                Start and manage the Mac TV proxy that streams to webOS.
+                Chromium is required for stream resolve and recommended for TV
+                proxy. Shared across all profiles on this device.
               </p>
               <TvProxyPanel />
             </div>

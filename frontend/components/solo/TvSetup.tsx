@@ -263,7 +263,7 @@ function TvCard({
       {confirmRemove ? (
         <div className="solo-home-tv-actions solo-home-tv-confirm">
           <p className="solo-home-tv-confirm-copy">
-            Remove from this computer? OxideSolo stays installed on the TV.
+            Remove from this Mac? OxideSolo stays installed on the TV.
           </p>
           <button
             type="button"

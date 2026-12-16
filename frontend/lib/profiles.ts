@@ -281,15 +281,52 @@ export function hasUnlockedProfileSession(): boolean {
   return isProfileUnlocked(id);
 }
 
+/** Move leftover device-wide Letterboxd keys into the active profile if needed. */
+function migrateLetterboxdIfNeeded(profileId: string) {
+  if (typeof window === "undefined") return;
+  const pairs: Array<[string, string]> = [
+    ["oxidesync_letterboxd_username", "letterboxd_username"],
+    ["oxidesync_letterboxd_meta", "letterboxd_meta"],
+  ];
+  for (const [legacy, suffix] of pairs) {
+    try {
+      const raw = localStorage.getItem(legacy);
+      if (raw == null) continue;
+      const scoped = profileStorageKey(suffix, profileId);
+      if (localStorage.getItem(scoped) == null) {
+        localStorage.setItem(scoped, raw);
+      }
+      localStorage.removeItem(legacy);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 /**
- * Ensure profile state exists for the picker / active session.
- * Fresh installs only — no migration from old device-wide keys.
+ * Move legacy device-wide keys into the first profile once.
+ * Creates a default profile when none exist but legacy data is present,
+ * or when the picker needs at least an empty slate ready for "Add user".
  */
 export function ensureProfilesMigrated(): ProfilesState {
   const state = readState();
   if (state.migratedAt && state.profiles.length > 0) {
+    const id = state.activeProfileId || state.profiles[0]?.id;
+    if (id) migrateLetterboxdIfNeeded(id);
     return state;
   }
+
+  const legacyPairs: Array<[string, string]> = [
+    ["oxidesync_plugins_v1", "plugins_v1"],
+    ["oxidesync_active_stream_plugin", "active_stream_plugin"],
+    ["oxidesync_plugin_pending_activate", "plugin_pending_activate"],
+    ["oxidesync_solo_continue", "solo_continue"],
+    ["oxidesync_solo_bookmarks", "solo_bookmarks"],
+    ["oxidesync_solo_watched", "solo_watched"],
+    ["oxidesync_solo_reviews", "solo_reviews"],
+    ["oxidesync_letterboxd_username", "letterboxd_username"],
+    ["oxidesync_letterboxd_meta", "letterboxd_meta"],
+  ];
 
   let profiles = state.profiles.slice();
   let activeProfileId = state.activeProfileId;
@@ -305,6 +342,7 @@ export function ensureProfilesMigrated(): ProfilesState {
       };
     }
     const now = Date.now();
+    // Stable id so migrated webos/data legacy files (profiles/default) match.
     const id = "default";
     profiles = [
       {
@@ -323,6 +361,39 @@ export function ensureProfilesMigrated(): ProfilesState {
   }
 
   const targetId = activeProfileId || profiles[0].id;
+  if (typeof window !== "undefined") {
+    for (const [legacy, suffix] of legacyPairs) {
+      try {
+        const raw = localStorage.getItem(legacy);
+        if (raw == null) continue;
+        const scoped = profileStorageKey(suffix, targetId);
+        if (localStorage.getItem(scoped) == null) {
+          localStorage.setItem(scoped, raw);
+        }
+        localStorage.removeItem(legacy);
+      } catch {
+        /* ignore */
+      }
+    }
+    // Migrate per-plugin server prefs (best-effort known plugins).
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith("oxidesync_stream_server_")) continue;
+        if (key.includes("_p_")) continue;
+        const pluginId = key.slice("oxidesync_stream_server_".length);
+        const scoped = profileStorageKey(`stream_server_${pluginId}`, targetId);
+        const raw = localStorage.getItem(key);
+        if (raw != null && localStorage.getItem(scoped) == null) {
+          localStorage.setItem(scoped, raw);
+        }
+        localStorage.removeItem(key);
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
   const next: ProfilesState = {
     profiles,
     activeProfileId: targetId,

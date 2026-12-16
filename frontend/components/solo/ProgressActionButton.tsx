@@ -41,8 +41,8 @@ export function ProgressActionButton({
   onPasswordChange,
   onPasswordSubmit,
   onPasswordCancel,
-  passwordLabel = "Password needed to install",
-  passwordPlaceholder = "Login password",
+  passwordLabel = "Mac password needed to install",
+  passwordPlaceholder = "Mac login password",
 }: ProgressActionButtonProps) {
   const pct = Math.max(0, Math.min(100, progress));
   const running = mode === "running";

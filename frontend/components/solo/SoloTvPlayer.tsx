@@ -69,7 +69,7 @@ export function SoloTvPlayer({
     }
     if (!macOk) {
       setError(
-        "The TV proxy on :3005 is required. Start it in LG TV setup (it keeps running after you quit Oxidesync)."
+        "The Mac TV proxy on :3005 is required. Start it in LG TV setup (it keeps running after you quit Oxidesync)."
       );
       return;
     }

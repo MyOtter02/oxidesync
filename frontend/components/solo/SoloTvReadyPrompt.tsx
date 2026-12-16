@@ -82,8 +82,8 @@ export function SoloTvReadyPrompt({
     } catch (e) {
       setLocalMsg(
         e instanceof Error
-          ? `${e.message} Open Oxidesync on this computer and start the proxy from Settings → TV setup.`
-          : "Could not start the proxy. Open Oxidesync on this computer and start it from Settings → TV setup."
+          ? `${e.message} Open Oxidesync on this Mac and start the proxy from Settings → TV setup.`
+          : "Could not start the proxy. Open Oxidesync on this Mac and start it from Settings → TV setup."
       );
     } finally {
       setProxyBusy(false);

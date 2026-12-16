@@ -12,7 +12,7 @@ import {
   type ThemeSurface,
 } from "@/lib/theme";
 
-/** Shared mirror of the active theme pack id. */
+/** Legacy shared key (pre desktop/TV split). */
 export const ACTIVE_THEME_STORAGE_KEY = "oxidesync_active_theme_v1";
 export const ACTIVE_THEME_STORAGE_KEYS = {
   desktop: "oxidesync_active_theme_desktop_v1",

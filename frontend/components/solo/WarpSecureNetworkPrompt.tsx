@@ -167,11 +167,27 @@ export function WarpSecureNetworkPrompt({
 
   if (!open || typeof document === "undefined") return null;
 
-  const runWarpInstall = async (password?: string) => {
+  const onInstallClick = () => {
     if (getWarpInstallState().running) {
       setMessage("WARP install already running in the background");
       return;
     }
+    setError(null);
+    setMacPassword("");
+    setPasswordPrompt(true);
+  };
+
+  const onInstallWithPassword = async () => {
+    if (getWarpInstallState().running) {
+      setMessage("WARP install already running in the background");
+      return;
+    }
+    const password = macPassword.trim();
+    if (!password) {
+      setError("Enter your Mac login password to continue.");
+      return;
+    }
+    setMacPassword("");
     setPasswordPrompt(false);
     setBusy(true);
     setPhase("install");
@@ -179,7 +195,7 @@ export function WarpSecureNetworkPrompt({
     setElapsedSec(0);
     setError(null);
     setMessage(
-      "WARP install running in the background — approve UAC if prompted"
+      "WARP install running in the background — safe to leave this dialog"
     );
     try {
       await startWarpInstallBackground(password);
@@ -187,7 +203,7 @@ export function WarpSecureNetworkPrompt({
       rememberPrivacyEgress({ privacy: true, proxy: null });
     } catch (e) {
       const needsPassword =
-        e instanceof WarpInstallError ? e.needsPassword : false;
+        e instanceof WarpInstallError ? e.needsPassword : true;
       setError(e instanceof Error ? e.message : "WARP install failed");
       setBusy(false);
       setPhase(null);
@@ -196,31 +212,6 @@ export function WarpSecureNetworkPrompt({
         setPasswordPrompt(true);
       }
     }
-  };
-
-  const onInstallClick = () => {
-    if (getWarpInstallState().running) {
-      setMessage("WARP install already running in the background");
-      return;
-    }
-    setError(null);
-    // macOS Homebrew needs a login password; Windows winget uses UAC instead.
-    if (warp?.needs_password) {
-      setMacPassword("");
-      setPasswordPrompt(true);
-      return;
-    }
-    void runWarpInstall();
-  };
-
-  const onInstallWithPassword = async () => {
-    const password = macPassword.trim();
-    if (!password) {
-      setError("Enter your login password to continue.");
-      return;
-    }
-    setMacPassword("");
-    await runWarpInstall(password);
   };
 
   const onConnect = async () => {
@@ -286,8 +277,8 @@ export function WarpSecureNetworkPrompt({
           {pluginName
             ? `${pluginName} is ready.`
             : "Your streaming plugin is ready."}{" "}
-          Cloudflare WARP tunnels this computer through Cloudflare so desktop
-          and TV streams leave your network more privately — no router setup.
+          Cloudflare WARP tunnels this Mac through Cloudflare so desktop and TV
+          streams leave your network more privately — no router setup.
         </p>
 
         <p className="solo-warp-secure-meta">
@@ -296,7 +287,7 @@ export function WarpSecureNetworkPrompt({
             : installed
               ? "WARP installed · not connected"
               : "WARP not installed"}
-          {warp?.brew_available ? " · tools ready" : ""}
+          {warp?.brew_available ? " · Homebrew ready" : ""}
         </p>
 
         {warp?.hint ? (
@@ -333,7 +324,6 @@ export function WarpSecureNetworkPrompt({
                 setError(null);
               }}
               passwordLabel="Password needed to install WARP"
-              passwordPlaceholder="Login password"
               onClick={onInstallClick}
             />
           ) : !connected || phase === "connect" ? (

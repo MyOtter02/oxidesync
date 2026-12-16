@@ -11,7 +11,6 @@ import {
   listWatchedEpisodeNumbers,
   subscribeEpisodeWatch,
 } from "@/lib/soloEpisodeWatch";
-import { useDragScrollOnRef } from "@/hooks/useDragScroll";
 import { focusTvEl } from "@/lib/tvFocus";
 
 interface SoloSeriesPickerProps {
@@ -57,8 +56,6 @@ export function SoloSeriesPicker({
   const showEpisodeActions = !tv && !!(onEpisodePlay || onEpisodeSendToTv);
   const episodeRailRef = useRef<HTMLDivElement | null>(null);
   const seasonRailRef = useRef<HTMLDivElement | null>(null);
-  useDragScrollOnRef(episodeRailRef, { enabled: !tv });
-  useDragScrollOnRef(seasonRailRef, { enabled: !tv });
   /** Scroll target already applied for this title+season (+ episode list). */
   const lastScrolledKeyRef = useRef<string | null>(null);
   const seasons = useMemo(
@@ -418,15 +415,7 @@ export function SoloSeriesPicker({
                     <div className="solo-series-episode-still">
                       {ep.still_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        // Eager: native lazy often never loads inside overflow-x rails (WebView2/desktop).
-                        <img
-                          src={ep.still_url}
-                          alt=""
-                          loading="eager"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          draggable={false}
-                        />
+                        <img src={ep.still_url} alt="" loading="lazy" />
                       ) : (
                         <span className="solo-series-episode-fallback">
                           E{ep.episode_number}

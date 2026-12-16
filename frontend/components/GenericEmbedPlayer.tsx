@@ -17,13 +17,45 @@ interface GenericEmbedPlayerProps {
   interactive?: boolean;
 }
 
-/** Best-effort control for declarative embeds (generic postMessage payloads). */
+function isCinextreamUrl(url: string): boolean {
+  return /cinextream\.(cc|net)\//i.test(url);
+}
+
+/** Best-effort control for declarative embeds (cinextream W2G + generic payloads). */
 function sendDeclarativeCommand(
   iframe: HTMLIFrameElement | null,
   command: "play" | "pause" | "seek",
   time?: number
 ) {
   if (!iframe?.contentWindow) return;
+
+  if (isCinextreamUrl(iframe.src || "")) {
+    const payload = {
+      target: "cinextream",
+      cmd: command,
+      ...(typeof time === "number" ? { time } : {}),
+      ...(command === "seek" ? { playing: true } : {}),
+    };
+    try {
+      iframe.contentWindow.postMessage(payload, "https://cinextream.cc");
+    } catch {
+      /* ignore */
+    }
+    try {
+      iframe.contentWindow.postMessage(payload, "*");
+    } catch {
+      /* ignore */
+    }
+    try {
+      iframe.contentWindow.postMessage(
+        { type: "video_control", action: command, time },
+        "*"
+      );
+    } catch {
+      /* ignore */
+    }
+    return;
+  }
 
   sendEmbedCommand(
     iframe,

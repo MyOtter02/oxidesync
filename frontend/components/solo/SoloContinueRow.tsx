@@ -23,12 +23,9 @@ import {
   withTvParam,
 } from "@/lib/webos";
 import { rememberTvTitleExit } from "@/lib/tvReturn";
-import { useDragScroll } from "@/hooks/useDragScroll";
 
 export function SoloContinueRow() {
   const [items, setItems] = useState<ContinueWatchingEntry[]>([]);
-  const tv = isWebOsBuild();
-  const scrollerRef = useDragScroll<HTMLDivElement>({ enabled: !tv });
 
   useEffect(() => {
     const sync = () => setItems(listContinueWatching());
@@ -61,7 +58,6 @@ export function SoloContinueRow() {
       </div>
       <div className="solo-row-track">
         <div
-          ref={scrollerRef}
           className="solo-row-scroller"
           data-tv-zone="continue-watching"
         >
@@ -147,7 +143,6 @@ function ContinueCard({
                   src={entry.poster_url}
                   alt=""
                   loading="lazy"
-                  draggable={false}
                 />
               ) : (
                 <div className="solo-poster-empty">

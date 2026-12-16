@@ -70,7 +70,7 @@ function clearHomeTvLocalState(id: string) {
   }
 }
 
-/** Send this computer’s LAN proxy IP to OxideSolo on the TV (explicit action). */
+/** Send this Mac’s LAN proxy IP to OxideSolo on the TV (explicit action). */
 export async function sendMacIpToTv(opts?: {
   ip?: string;
   device?: string;
@@ -89,16 +89,16 @@ export async function sendMacIpToTv(opts?: {
     detail?: string | null;
   };
   if (!res.ok || data.ok === false) {
-    throw new Error(data.message || "Could not send LAN IP to TV");
+    throw new Error(data.message || "Could not send Mac IP to TV");
   }
   return {
     ok: true,
-    message: data.message || "LAN IP sent to TV",
+    message: data.message || "Mac IP sent to TV",
     detail: data.detail ?? null,
   };
 }
 
-/** Unpair a TV from this computer (ares device + local label / My TV preference). */
+/** Unpair a TV from this Mac (ares device + local label / My TV preference). */
 export async function deleteHomeTv(id: string): Promise<void> {
   const res = await apiFetch(apiUrl("/tv-setup/devices/remove"), {
     method: "POST",

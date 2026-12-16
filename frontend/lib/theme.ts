@@ -2,12 +2,14 @@
 
 export type ThemeSurface = "desktop" | "tv";
 
-/** Optional shared mirror of the active surface CSS (same session). */
+/** Legacy shared key (pre desktop/TV split). Migrated into per-surface keys. */
 export const USER_STYLE_STORAGE_KEY = "oxidesync_user_css_v1";
 export const USER_STYLE_STORAGE_KEYS = {
   desktop: "oxidesync_user_css_desktop_v1",
   tv: "oxidesync_user_css_tv_v1",
 } as const;
+/** Legacy key from the color-picker theme UI. Migrated once into CSS. */
+const LEGACY_THEME_STORAGE_KEY = "oxidesync_theme_v1";
 export const USER_STYLE_ELEMENT_ID = "oxide-user-styles";
 
 /** Which theme pack the current session should load (TV vs desktop). */
@@ -388,12 +390,100 @@ html[data-ox-nav="sidebar"] .solo-dock-item.is-active {
   },
 ];
 
+function legacyThemeToCss(raw: string): string | null {
+  try {
+    const parsed = JSON.parse(raw) as {
+      colors?: Record<string, string>;
+      radius?: number;
+      pill?: number;
+    };
+    const c = parsed.colors;
+    if (!c) return null;
+    const lines: string[] = [
+      "/* Migrated from previous Theme color picker */",
+      ":root {",
+    ];
+    const map: Record<string, string> = {
+      bg: "--ox-bg",
+      surface: "--ox-surface",
+      surfaceRaised: "--ox-surface-raised",
+      surfaceOverlay: "--ox-surface-overlay",
+      panel: "--ox-panel",
+      accent: "--ox-accent",
+      accentHover: "--ox-accent-hover",
+      accentGlow: "--ox-accent-glow",
+      accentSoft: "--ox-accent-soft",
+      accentBright: "--ox-accent-bright",
+      text: "--ox-text",
+      textMuted: "--ox-text-muted",
+      border: "--ox-border",
+    };
+    for (const [key, cssVar] of Object.entries(map)) {
+      if (c[key]) lines.push(`  ${cssVar}: ${c[key]};`);
+    }
+    if (typeof parsed.radius === "number") {
+      lines.push(`  --ox-radius: ${parsed.radius}rem;`);
+    }
+    if (typeof parsed.pill === "number") {
+      const pill = parsed.pill;
+      const radius = typeof parsed.radius === "number" ? parsed.radius : 1;
+      lines.push(
+        pill >= 0.95
+          ? `  --ox-btn-radius: 999px;`
+          : `  --ox-btn-radius: ${Math.max(0.15, radius * pill)}rem;`
+      );
+    }
+    if (c.accent) lines.push(`  --cyber-blue: ${c.accent};`);
+    lines.push("}", "");
+    return lines.join("\n");
+  } catch {
+    return null;
+  }
+}
+
+function migrateSharedUserCssOnce(): string | null {
+  try {
+    const shared = localStorage.getItem(USER_STYLE_STORAGE_KEY);
+    if (shared != null) {
+      for (const key of Object.values(USER_STYLE_STORAGE_KEYS)) {
+        if (localStorage.getItem(key) == null) {
+          localStorage.setItem(key, shared);
+        }
+      }
+      return shared;
+    }
+
+    const legacy = localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    if (!legacy) return null;
+    const migrated = legacyThemeToCss(legacy);
+    if (!migrated) return null;
+    localStorage.setItem(USER_STYLE_STORAGE_KEY, migrated);
+    for (const key of Object.values(USER_STYLE_STORAGE_KEYS)) {
+      if (localStorage.getItem(key) == null) {
+        localStorage.setItem(key, migrated);
+      }
+    }
+    localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+    return migrated;
+  } catch {
+    return null;
+  }
+}
+
 export function readStoredUserCss(
   surface: ThemeSurface = resolveThemeSurface()
 ): string {
   if (typeof window === "undefined") return "";
   try {
-    return localStorage.getItem(userCssStorageKey(surface)) ?? "";
+    const key = userCssStorageKey(surface);
+    const existing = localStorage.getItem(key);
+    if (existing != null) return existing;
+
+    const migrated = migrateSharedUserCssOnce();
+    if (migrated != null) {
+      return localStorage.getItem(key) ?? migrated;
+    }
+    return "";
   } catch {
     return "";
   }
@@ -406,6 +496,7 @@ export function storeUserCss(
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(userCssStorageKey(surface), css);
+    // Keep legacy shared key aligned with the active session surface.
     if (surface === resolveThemeSurface()) {
       localStorage.setItem(USER_STYLE_STORAGE_KEY, css);
     }
@@ -512,4 +603,4 @@ export function resetUserCss(surface: ThemeSurface = resolveThemeSurface()) {
 }
 
 /** Inline boot: inject the desktop or TV theme before first paint. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var desk=${JSON.stringify(USER_STYLE_STORAGE_KEYS.desktop)};var tv=${JSON.stringify(USER_STYLE_STORAGE_KEYS.tv)};var id=${JSON.stringify(USER_STYLE_ELEMENT_ID)};var isTv=!!(window.__OXIDE_TV__||(document.documentElement&&document.documentElement.classList.contains("webos-tv")));try{if(!isTv&&sessionStorage.getItem("oxide_tv")==="1")isTv=true;}catch(e){}if(!isTv&&/(?:^|[?&])tv=1(?:&|$)/.test(location.search))isTv=true;var css=localStorage.getItem(isTv?tv:desk)||"";if(!css){document.documentElement.removeAttribute("data-ox-nav");return;}var s=document.getElementById(id);if(!s){s=document.createElement("style");s.id=id;document.documentElement.appendChild(s);}s.textContent=css;if(/--ox-nav-layout\\s*:\\s*sidebar\\b/i.test(css))document.documentElement.setAttribute("data-ox-nav","sidebar");else document.documentElement.removeAttribute("data-ox-nav");}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var desk=${JSON.stringify(USER_STYLE_STORAGE_KEYS.desktop)};var tv=${JSON.stringify(USER_STYLE_STORAGE_KEYS.tv)};var shared=${JSON.stringify(USER_STYLE_STORAGE_KEY)};var legacy=${JSON.stringify(LEGACY_THEME_STORAGE_KEY)};var id=${JSON.stringify(USER_STYLE_ELEMENT_ID)};var isTv=!!(window.__OXIDE_TV__||(document.documentElement&&document.documentElement.classList.contains("webos-tv")));try{if(!isTv&&sessionStorage.getItem("oxide_tv")==="1")isTv=true;}catch(e){}if(!isTv&&/(?:^|[?&])tv=1(?:&|$)/.test(location.search))isTv=true;var k=isTv?tv:desk;var css=localStorage.getItem(k);if(css==null){css=localStorage.getItem(shared);if(css==null){var old=localStorage.getItem(legacy);if(old){try{var t=JSON.parse(old);var c=t&&t.colors;if(c){var parts=["/* Migrated from previous Theme color picker */",":root {"];var map={bg:"--ox-bg",surface:"--ox-surface",surfaceRaised:"--ox-surface-raised",surfaceOverlay:"--ox-surface-overlay",panel:"--ox-panel",accent:"--ox-accent",accentHover:"--ox-accent-hover",accentGlow:"--ox-accent-glow",accentSoft:"--ox-accent-soft",accentBright:"--ox-accent-bright",text:"--ox-text",textMuted:"--ox-text-muted",border:"--ox-border"};for(var m in map){if(c[m])parts.push("  "+map[m]+": "+c[m]+";");}if(typeof t.radius==="number")parts.push("  --ox-radius: "+t.radius+"rem;");if(typeof t.pill==="number"){var pill=t.pill;var radius=typeof t.radius==="number"?t.radius:1;parts.push(pill>=0.95?"  --ox-btn-radius: 999px;":"  --ox-btn-radius: "+Math.max(0.15,radius*pill)+"rem;");}if(c.accent)parts.push("  --cyber-blue: "+c.accent+";");parts.push("}");css=parts.join("\\n");localStorage.setItem(shared,css);localStorage.removeItem(legacy);}}catch(e){}}}if(css!=null){try{if(localStorage.getItem(desk)==null)localStorage.setItem(desk,css);if(localStorage.getItem(tv)==null)localStorage.setItem(tv,css);}catch(e){}}}if(!css){document.documentElement.removeAttribute("data-ox-nav");return;}var s=document.getElementById(id);if(!s){s=document.createElement("style");s.id=id;document.documentElement.appendChild(s);}s.textContent=css;if(/--ox-nav-layout\\s*:\\s*sidebar\\b/i.test(css))document.documentElement.setAttribute("data-ox-nav","sidebar");else document.documentElement.removeAttribute("data-ox-nav");}catch(e){}})();`;

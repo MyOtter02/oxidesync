@@ -81,7 +81,7 @@ function missingInstallRequirements(pairing: TvPairingStatus): string[] {
     );
   }
   if (pairing.ipk_found === false) {
-    missing.push("No OxideSolo package (.ipk) found on this computer.");
+    missing.push("No OxideSolo package (.ipk) found on this Mac.");
   }
   if (!pairing.paired) {
     missing.push("No TV is paired yet.");
@@ -186,7 +186,7 @@ async function collectHealthAlerts(): Promise<SettingsHealthAlert[]> {
         severity: "warn",
         title: "Install OxideSolo update",
         message: inst
-          ? `TV has ${inst} · local package ${pkg}`
+          ? `TV has ${inst} · Mac package ${pkg}`
           : `OxideSolo ${pkg} is ready to install on the TV`,
         icon: "alert",
         action: { label: "Install", kind: "install_tv" },
@@ -263,7 +263,7 @@ async function collectHealthAlerts(): Promise<SettingsHealthAlert[]> {
       severity: "warn",
       title: "TV proxy is closed",
       message:
-        "Streams for the TV go through this computer. Start the proxy before Play on TV.",
+        "Streams for the TV go through this Mac. Start the proxy before Play on TV.",
       icon: "proxy",
       action: { label: "Start TV proxy", kind: "start_proxy" },
     });
@@ -273,9 +273,9 @@ async function collectHealthAlerts(): Promise<SettingsHealthAlert[]> {
       alerts.push({
         id: "mac-ip-wrong",
         severity: "warn",
-        title: "LAN IP looks wrong for the TV",
+        title: "Mac IP looks wrong for the TV",
         message:
-          "This computer reports a loopback IP. Join the same Wi-Fi as the TV, then send the LAN IP from Proxy.",
+          "This Mac reports a loopback IP. Join the same Wi-Fi as the TV, then send the Mac IP from Proxy.",
         icon: "alert",
         action: { label: "Open Proxy", kind: "tab", tab: "proxy" },
       });
@@ -640,7 +640,7 @@ export function SettingsHealthBanners({
                 </p>
               ) : (
                 <p className="solo-settings-health-msg">
-                  No passphrase stored on this computer. Update it below.
+                  No passphrase stored on this Mac. Update it below.
                 </p>
               )}
               <div className="solo-settings-health-repair-actions">
@@ -758,7 +758,7 @@ export function SettingsHealthBanners({
                     onClick={() => void onInstallTv("default")}
                   />
                   <p className="solo-settings-health-install-hint">
-                    Light loads UI from this computer. Default is the full offline
+                    Light loads UI from this Mac. Default is the full offline
                     package.
                   </p>
                 </div>
