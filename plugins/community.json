@@ -2,5 +2,16 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-17",
   "disclaimer": "Community links only. Oxidesync does not review, endorse, ship, or warranty these plugins. Authors own their repos and licenses. Users install third-party code at their own risk.",
-  "listings": []
+  "listings": [
+    {
+      "id": "cinesrc",
+      "name": "CineSrc",
+      "author": "MyOtter02",
+      "description": "Optional CineSrc embeds for movies and series.",
+      "repository": "https://github.com/MyOtter02/my-oxidesync-plugin",
+      "manifestUrl": "https://raw.githubusercontent.com/MyOtter02/my-oxidesync-plugin/main/plugin.json",
+      "homepage": "https://cinesrc.st",
+      "license": "MIT"
+    }
+  ]
 }
