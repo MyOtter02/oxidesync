@@ -1,16 +1,22 @@
-**Guides & submissions: English only.**
+**Guides: English only.**
 
-# Quick start: your first plugin
+# Quick start: publish your first plugin
 
-Goal: a declarative plugin that maps TMDB id → HTTPS embed URL, and can unlock Play + watch room.
+Goal: a **declarative** plugin in **your** GitHub repo that maps TMDB id → HTTPS embed URL.
 
-## 1. Copy the template
+Oxidesync will **not** merge your plugin source. Users install from your raw `plugin.json` URL.
+
+## 1. Copy the template into your repo
+
+From this project (or download the folder):
 
 ```bash
-cp -R plugins/catalog/example-declarative plugins/catalog/my-stream
+cp -R plugins/catalog/example-declarative ~/src/my-oxidesync-plugin
+cd ~/src/my-oxidesync-plugin
+# init git, push to github.com/you/my-oxidesync-plugin
 ```
 
-Edit `plugins/catalog/my-stream/plugin.json`:
+Edit `plugin.json`:
 
 ```json
 {
@@ -19,11 +25,13 @@ Edit `plugins/catalog/my-stream/plugin.json`:
   "version": "1.0.0",
   "description": "Optional stream provider extension.",
   "author": "your-github-username",
-  "icon": "icon.svg",
-  "headerBg": "header.svg",
+  "icon": "https://raw.githubusercontent.com/you/my-oxidesync-plugin/main/icon.svg",
+  "headerBg": "https://raw.githubusercontent.com/you/my-oxidesync-plugin/main/header.svg",
   "homepage": "https://example.com",
+  "repository": "https://github.com/you/my-oxidesync-plugin",
   "license": "MIT",
   "capabilities": ["play", "tv-proxy", "party-share"],
+  "permissions": ["resolve-https", "embed-frame"],
   "resolve": {
     "movie": "https://example.com/embed/movie/{id}",
     "tv": "https://example.com/embed/tv/{id}/{season}/{episode}"
@@ -31,15 +39,11 @@ Edit `plugins/catalog/my-stream/plugin.json`:
 }
 ```
 
-`icon` (logo) and `headerBg` (header background) are required. Replace the SVG files in the folder with your own assets.
+Use **HTTPS** URLs for `icon` / `headerBg` so installs work without bundling assets into Oxidesync.
 
-**Check `capabilities`:** keep only what you support. Play-only = `["play"]`. Add `"tv-proxy"` only if Play on TV works via the core proxy, and `"party-share"` only if watch-room catalog/share works. See [Surfaces](./02-surfaces.md).
+**Check `capabilities`:** only what you support. See [Surfaces](./02-surfaces.md).
 
-## 2. Register it
-
-Add the same object to [`../registry.json`](../registry.json) under `plugins`.
-
-## 3. What templates mean
+## 2. What templates mean
 
 | Placeholder | Meaning |
 |-------------|---------|
@@ -48,29 +52,24 @@ Add the same object to [`../registry.json`](../registry.json) under `plugins`.
 | `{episode}` | Episode (default 1) |
 | `{media}` | `movie` or `tv` |
 
-The app builds the URL. Your plugin runs **no** custom JavaScript.
+The app builds the URL. Your plugin runs **no** custom JavaScript inside Oxidesync.
 
-## 4. Test locally (after merge / in your branch)
+## 3. Users install
 
-1. Build/run desktop or frontend as usual.
-2. **Settings → Extensions** → turn your plugin **On**.
-3. Check:
-   - Library: Play button appears
-   - Title: Play on TV (also needs `tv-proxy` + LG TV setup)
-   - Watch room: Catalog choice (needs `party-share`)
+1. Publish the repo (public).
+2. Raw manifest URL, e.g.  
+   `https://raw.githubusercontent.com/you/my-oxidesync-plugin/main/plugin.json`
+3. In Oxidesync: **Settings → Extensions** → paste URL → read the third-party warning → confirm.
+4. Optional: PR a **link only** into [`../community.json`](../community.json).
 
-## 5. Open a PR
+## 4. Test
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
+1. Run Oxidesync desktop / frontend.
+2. Install via URL as above.
+3. Check Play / Play on TV / watch-room catalog for the surfaces you declared.
 
-Describe in the PR:
+## Next
 
-- Which provider / embed host
-- Which surfaces (`play`, `tv-proxy`, `party-share`, …)
-- Any ToS / legal constraints
-
-## Next steps
-
-- [Surfaces](./02-surfaces.md) — pick the right capabilities  
-- [TV proxy](./05-tv-proxy.md) — what core does vs you  
-- [Watch room](./06-watch-room.md) — catalog and party  
+- [Declarative details](./03-declarative-plugin.md)
+- [Sandbox & permissions](./08-sandbox.md)
+- [CONTRIBUTING](./CONTRIBUTING.md)

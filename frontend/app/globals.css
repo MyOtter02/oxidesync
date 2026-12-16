@@ -5615,6 +5615,84 @@ html.webos-tv .solo-search-grid .solo-card,
   width: 100%;
 }
 
+.solo-plugin-risk-banner {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+  color: color-mix(in srgb, var(--ox-text) 92%, transparent);
+}
+
+.solo-plugin-risk-banner strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.solo-plugin-risk-banner p {
+  margin: 0.35rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ox-text) 72%, transparent);
+}
+
+.solo-plugin-install-url {
+  margin: 0 0 1.25rem;
+}
+
+.solo-plugin-install-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ox-text) 78%, transparent);
+}
+
+.solo-plugin-install-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.solo-plugin-install-row .solo-input {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.solo-plugin-community {
+  margin: 0 0 1.35rem;
+}
+
+.solo-plugin-community-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.solo-plugin-community-list {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.solo-plugin-community-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
 .solo-settings-block {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.85rem;

@@ -7,7 +7,10 @@ import { WarpSecureNetworkPrompt } from "@/components/solo/WarpSecureNetworkProm
 import {
   ALL_REGISTRY_MANIFESTS,
   BUNDLED_REGISTRY,
+  DEFAULT_COMMUNITY_DISCLAIMER,
+  fetchCommunityDirectory,
   fetchOfficialRegistry,
+  fetchPluginManifestFromUrl,
   getActiveStreamPluginId,
   installPlugin,
   isAnimeFocusedManifest,
@@ -19,10 +22,15 @@ import {
   setPluginEnabled,
   subscribePluginHost,
   uninstallPlugin,
+  type CommunityListing,
   type StreamPluginManifest,
 } from "@/lib/plugins";
 import { openExternal } from "@/lib/openExternal";
 import { shouldShowWarpSecurePrompt } from "@/lib/warpSecurePrompt";
+
+const THIRD_PARTY_CONFIRM =
+  "This is third-party code from the plugin author — not reviewed or endorsed by Oxidesync.\n\n" +
+  "You install and use it at your own risk. Continue?";
 
 function PluginCardHeader({
   manifest,
@@ -63,25 +71,25 @@ function PluginCardHeader({
   );
 }
 
-/** Quiet extensions list — image, name, description, source link. */
+/** Community extensions — authors own their repos; users install at own risk. */
 export function PluginManager() {
-  // Local registry includes builtins + declarative community plugins.
   const [catalog, setCatalog] = useState<StreamPluginManifest[]>(
     () => ALL_REGISTRY_MANIFESTS
   );
+  const [listings, setListings] = useState<CommunityListing[]>([]);
+  const [disclaimer, setDisclaimer] = useState(DEFAULT_COMMUNITY_DISCLAIMER);
   const [installed, setInstalled] = useState(listInstalledPlugins);
   const [activeId, setActiveId] = useState(getActiveStreamPluginId);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [manifestUrl, setManifestUrl] = useState("");
   const [warpPromptOpen, setWarpPromptOpen] = useState(false);
   const [warpPromptPlugin, setWarpPromptPlugin] = useState<string | null>(
     null
   );
-  /** Anime playback settings for whichever anime-focused plugin is open. */
   const [animeSettingsPlugin, setAnimeSettingsPlugin] =
     useState<StreamPluginManifest | null>(null);
-  /** Restart confirm deferred until the WARP first-run popup closes. */
   const [pendingRestart, setPendingRestart] = useState<{
     id: string;
     name: string;
@@ -132,22 +140,32 @@ export function PluginManager() {
     let cancelled = false;
     const ctrl = new AbortController();
     setLoading(true);
-    void fetchOfficialRegistry(ctrl.signal)
-      .then((reg) => {
-        if (!cancelled) {
-          // Keep every local registry entry even if GitHub main is older.
-          const byId = new Map<string, StreamPluginManifest>();
-          for (const p of ALL_REGISTRY_MANIFESTS) byId.set(p.id, p);
-          for (const p of reg.plugins || []) {
-            if (!p?.id) continue;
-            const prev = byId.get(p.id);
-            byId.set(p.id, prev ? { ...prev, ...p } : p);
-          }
-          setCatalog([...byId.values()]);
+    void Promise.all([
+      fetchOfficialRegistry(ctrl.signal),
+      fetchCommunityDirectory(ctrl.signal),
+    ])
+      .then(([reg, dir]) => {
+        if (cancelled) return;
+        const byId = new Map<string, StreamPluginManifest>();
+        for (const p of ALL_REGISTRY_MANIFESTS) byId.set(p.id, p);
+        for (const p of reg.plugins || []) {
+          if (!p?.id) continue;
+          const prev = byId.get(p.id);
+          byId.set(p.id, prev ? { ...prev, ...p } : p);
         }
+        // Installed community manifests stay visible even if not in directory.
+        for (const inst of listInstalledPlugins()) {
+          if (inst.manifest?.id) byId.set(inst.manifest.id, inst.manifest);
+        }
+        setCatalog([...byId.values()]);
+        setListings(dir.listings || []);
+        setDisclaimer(dir.disclaimer || DEFAULT_COMMUNITY_DISCLAIMER);
       })
       .catch(() => {
-        if (!cancelled) setCatalog(BUNDLED_REGISTRY.plugins);
+        if (!cancelled) {
+          setCatalog(BUNDLED_REGISTRY.plugins);
+          setDisclaimer(DEFAULT_COMMUNITY_DISCLAIMER);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -160,29 +178,71 @@ export function PluginManager() {
 
   const stateFor = (id: string) => installed.find((p) => p.id === id);
 
+  const confirmThirdParty = (name: string) =>
+    window.confirm(
+      `${THIRD_PARTY_CONFIRM}\n\nPlugin: ${name}`
+    );
+
   const enable = async (manifest: StreamPluginManifest) => {
     setBusyId(manifest.id);
     setError(null);
     try {
-      const { needsRestart } = await installPlugin(manifest);
+      let full = manifest;
+      // Directory stubs lack resolve — fetch the author’s plugin.json first.
+      if (!manifest.resolve && manifest.downloadUrl) {
+        full = await fetchPluginManifestFromUrl(manifest.downloadUrl);
+      }
+      if (!full.builtin && !confirmThirdParty(full.name)) {
+        return;
+      }
+      const { needsRestart } = await installPlugin(full);
+      setCatalog((prev) => {
+        const others = prev.filter((p) => p.id !== full.id);
+        return [...others, full];
+      });
       refreshLocal();
       if (needsRestart) {
-        void maybeOfferWarp(manifest, {
-          afterCloseRestart: { id: manifest.id, name: manifest.name },
+        void maybeOfferWarp(full, {
+          afterCloseRestart: { id: full.id, name: full.name },
         });
         return;
       }
-      // Anime-focused providers stay additive; only general ones become default.
       if (
-        isStreamProviderManifest(manifest) &&
-        !isAnimeFocusedManifest(manifest)
+        isStreamProviderManifest(full) &&
+        !isAnimeFocusedManifest(full)
       ) {
-        await setActiveStreamPlugin(manifest.id);
+        await setActiveStreamPlugin(full.id);
       }
       refreshLocal();
-      void maybeOfferWarp(manifest);
+      void maybeOfferWarp(full);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not enable");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const installFromUrl = async () => {
+    const url = manifestUrl.trim();
+    if (!url) {
+      setError("Paste a raw plugin.json HTTPS URL from the author’s GitHub repo");
+      return;
+    }
+    setBusyId("__url__");
+    setError(null);
+    try {
+      const full = await fetchPluginManifestFromUrl(url);
+      if (!confirmThirdParty(full.name)) return;
+      await installPlugin(full);
+      setCatalog((prev) => {
+        const others = prev.filter((p) => p.id !== full.id);
+        return [...others, full];
+      });
+      setManifestUrl("");
+      refreshLocal();
+      void maybeOfferWarp(full);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not install");
     } finally {
       setBusyId(null);
     }
@@ -235,6 +295,11 @@ export function PluginManager() {
     }
   };
 
+  const installedIds = new Set(installed.map((p) => p.id));
+  const visibleCatalog = catalog.filter(
+    (m) => installedIds.has(m.id) || m.resolve || m.builtin
+  );
+
   return (
     <div className="solo-settings-section solo-settings-plugins">
       <WarpSecureNetworkPrompt
@@ -254,145 +319,259 @@ export function PluginManager() {
         pluginName={animeSettingsPlugin?.name}
         onClose={() => setAnimeSettingsPlugin(null)}
       />
+
+      <div className="solo-plugin-risk-banner" role="note">
+        <strong>Third-party extensions</strong>
+        <p>{disclaimer}</p>
+        <p>
+          Oxidesync only defines the plugin API. Authors publish in their own
+          repositories. Community links are not an endorsement.
+        </p>
+      </div>
+
       <p className="solo-settings-lead">
-        Extensions unlock surfaces they declare (Play, TV proxy, watch room,
-        intro skip). Enable several stream providers at once — anime-focused
-        ones are preferred for anime, and Use picks the default for movies/TV.
-        Companion plugins can stay on alongside the active stream provider.
+        Install a declarative plugin from the author’s raw{" "}
+        <code>plugin.json</code> URL, or pick a community link below. Enable
+        several providers — anime-focused ones are preferred for anime; Use
+        picks the default for movies/TV.
       </p>
+
+      <div className="solo-plugin-install-url">
+        <label className="solo-plugin-install-label" htmlFor="plugin-manifest-url">
+          Install from author URL
+        </label>
+        <div className="solo-plugin-install-row">
+          <input
+            id="plugin-manifest-url"
+            className="solo-input"
+            type="url"
+            placeholder="https://raw.githubusercontent.com/author/repo/main/plugin.json"
+            value={manifestUrl}
+            onChange={(e) => setManifestUrl(e.target.value)}
+            disabled={busyId === "__url__"}
+          />
+          <button
+            type="button"
+            className="solo-btn-primary"
+            disabled={busyId === "__url__"}
+            onClick={() => void installFromUrl()}
+          >
+            {busyId === "__url__" ? "…" : "Install"}
+          </button>
+        </div>
+      </div>
+
+      {listings.length > 0 ? (
+        <div className="solo-plugin-community">
+          <h3 className="solo-plugin-community-title">Community links</h3>
+          <p className="solo-muted text-sm">
+            Open directory entries — still third-party, not reviewed by
+            Oxidesync.
+          </p>
+          <ul className="solo-plugin-community-list">
+            {listings.map((listing) => (
+              <li key={listing.id} className="solo-plugin-community-item">
+                <div>
+                  <strong>{listing.name}</strong>
+                  <span className="solo-plugin-meta"> by {listing.author}</span>
+                  {listing.description ? (
+                    <p className="solo-plugin-desc">{listing.description}</p>
+                  ) : null}
+                </div>
+                <div className="solo-plugin-card-actions">
+                  <button
+                    type="button"
+                    className="solo-btn-secondary"
+                    onClick={() => void openExternal(listing.repository)}
+                  >
+                    Source
+                  </button>
+                  <button
+                    type="button"
+                    className="solo-btn-primary"
+                    disabled={busyId === listing.id}
+                    onClick={() =>
+                      void enable({
+                        id: listing.id,
+                        name: listing.name,
+                        version: "—",
+                        description: listing.description || "",
+                        author: listing.author,
+                        icon: "",
+                        headerBg: "",
+                        repository: listing.repository,
+                        homepage: listing.homepage,
+                        license: listing.license,
+                        capabilities: [],
+                        downloadUrl: listing.manifestUrl,
+                        builtin: false,
+                      })
+                    }
+                  >
+                    {busyId === listing.id ? "…" : "Install"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {loading && <p className="solo-muted text-sm">Loading…</p>}
       {error && <p className="solo-error mt-2">{error}</p>}
 
-      <ul className="solo-plugin-list">
-        {catalog.map((manifest) => {
-          const state = stateFor(manifest.id);
-          const enabled = !!state?.enabled;
-          const isStream = isStreamProviderManifest(manifest);
-          const animeFocused = isAnimeFocusedManifest(manifest);
-          const isActive = isStream && !animeFocused && activeId === manifest.id;
-          const busy = busyId === manifest.id;
-          const sourceUrl =
-            manifest.repository || manifest.homepage || "#";
-          const surfaces = listManifestSurfaces(manifest.capabilities);
+      {visibleCatalog.length > 0 ? (
+        <>
+          <h3 className="solo-plugin-community-title">Installed &amp; ready</h3>
+          <ul className="solo-plugin-list">
+            {visibleCatalog.map((manifest) => {
+              const state = stateFor(manifest.id);
+              const enabled = !!state?.enabled;
+              const isStream = isStreamProviderManifest(manifest);
+              const animeFocused = isAnimeFocusedManifest(manifest);
+              const isActive =
+                isStream && !animeFocused && activeId === manifest.id;
+              const busy = busyId === manifest.id;
+              const sourceUrl =
+                manifest.repository || manifest.homepage || "#";
+              const surfaces = listManifestSurfaces(manifest.capabilities);
 
-          return (
-            <li key={manifest.id} className="solo-plugin-card">
-              <PluginCardHeader manifest={manifest} />
+              return (
+                <li key={manifest.id} className="solo-plugin-card">
+                  <PluginCardHeader manifest={manifest} />
 
-              <div className="solo-plugin-card-main">
-                <div className="solo-plugin-card-head">
-                  <h3 className="solo-plugin-name">{manifest.name}</h3>
-                  <span className="solo-plugin-version">v{manifest.version}</span>
-                  {isActive && (
-                    <span className="solo-plugin-badge is-active">
-                      Default
-                    </span>
-                  )}
-                  {animeFocused && enabled && (
-                    <span className="solo-plugin-badge is-active">Anime</span>
-                  )}
-                  {!isStream && enabled && (
-                    <span className="solo-plugin-badge is-active">On</span>
-                  )}
-                </div>
-
-                {manifest.author ? (
-                  <p className="solo-plugin-meta">by {manifest.author}</p>
-                ) : null}
-
-                {manifest.description ? (
-                  <p className="solo-plugin-desc">{manifest.description}</p>
-                ) : null}
-
-                {surfaces.length > 0 ? (
-                  <ul className="solo-plugin-caps" aria-label="Supported surfaces">
-                    {surfaces.map((s) => (
-                      <li key={s.id} className="solo-plugin-cap">
-                        <span className="solo-plugin-cap-mark" aria-hidden>
-                          ✓
+                  <div className="solo-plugin-card-main">
+                    <div className="solo-plugin-card-head">
+                      <h3 className="solo-plugin-name">{manifest.name}</h3>
+                      <span className="solo-plugin-version">
+                        v{manifest.version}
+                      </span>
+                      {isActive && (
+                        <span className="solo-plugin-badge is-active">
+                          Default
                         </span>
-                        {s.label}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                      )}
+                      {animeFocused && enabled && (
+                        <span className="solo-plugin-badge is-active">
+                          Anime
+                        </span>
+                      )}
+                      {!isStream && enabled && (
+                        <span className="solo-plugin-badge is-active">On</span>
+                      )}
+                      {!manifest.builtin && (
+                        <span className="solo-plugin-badge">Third-party</span>
+                      )}
+                    </div>
 
-                <button
-                  type="button"
-                  className="solo-plugin-source"
-                  onClick={() => void openExternal(sourceUrl)}
-                >
-                  <span className="solo-plugin-source-icon" aria-hidden>
-                    <svg
-                      viewBox="0 0 16 16"
-                      width="14"
-                      height="14"
-                      fill="currentColor"
-                    >
-                      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.65c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
-                    </svg>
-                  </span>
-                  View on GitHub
-                </button>
-              </div>
-
-              <div className="solo-plugin-card-actions">
-                {!enabled ? (
-                  <button
-                    type="button"
-                    className="solo-btn-primary"
-                    disabled={busy}
-                    onClick={() => void enable(manifest)}
-                  >
-                    {busy ? "…" : "Enable"}
-                  </button>
-                ) : (
-                  <>
-                    {animeFocused ? (
-                      <button
-                        type="button"
-                        className="solo-btn-secondary"
-                        onClick={() => setAnimeSettingsPlugin(manifest)}
-                      >
-                        Settings
-                      </button>
+                    {manifest.author ? (
+                      <p className="solo-plugin-meta">by {manifest.author}</p>
                     ) : null}
-                    {isStream && !animeFocused && !isActive && (
-                      <button
-                        type="button"
-                        className="solo-btn-secondary"
-                        disabled={busy}
-                        onClick={() => void makeActive(manifest.id)}
+
+                    {manifest.description ? (
+                      <p className="solo-plugin-desc">{manifest.description}</p>
+                    ) : null}
+
+                    {surfaces.length > 0 ? (
+                      <ul
+                        className="solo-plugin-caps"
+                        aria-label="Supported surfaces"
                       >
-                        Use as default
-                      </button>
-                    )}
+                        {surfaces.map((s) => (
+                          <li key={s.id} className="solo-plugin-cap">
+                            <span className="solo-plugin-cap-mark" aria-hidden>
+                              ✓
+                            </span>
+                            {s.label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+
                     <button
                       type="button"
-                      className="solo-btn-secondary"
-                      disabled={busy}
-                      onClick={() => void disable(manifest.id)}
+                      className="solo-plugin-source"
+                      onClick={() => void openExternal(sourceUrl)}
                     >
-                      Disable
+                      <span className="solo-plugin-source-icon" aria-hidden>
+                        <svg
+                          viewBox="0 0 16 16"
+                          width="14"
+                          height="14"
+                          fill="currentColor"
+                        >
+                          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.65c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+                        </svg>
+                      </span>
+                      View source
                     </button>
-                    {!manifest.builtin && (
+                  </div>
+
+                  <div className="solo-plugin-card-actions">
+                    {!enabled ? (
                       <button
                         type="button"
-                        className="solo-btn-secondary"
+                        className="solo-btn-primary"
                         disabled={busy}
-                        onClick={() => remove(manifest.id)}
+                        onClick={() => void enable(manifest)}
                       >
-                        Remove
+                        {busy ? "…" : "Enable"}
                       </button>
+                    ) : (
+                      <>
+                        {animeFocused ? (
+                          <button
+                            type="button"
+                            className="solo-btn-secondary"
+                            onClick={() => setAnimeSettingsPlugin(manifest)}
+                          >
+                            Settings
+                          </button>
+                        ) : null}
+                        {isStream && !animeFocused && !isActive && (
+                          <button
+                            type="button"
+                            className="solo-btn-secondary"
+                            disabled={busy}
+                            onClick={() => void makeActive(manifest.id)}
+                          >
+                            Use as default
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="solo-btn-secondary"
+                          disabled={busy}
+                          onClick={() => void disable(manifest.id)}
+                        >
+                          Disable
+                        </button>
+                        {!manifest.builtin && (
+                          <button
+                            type="button"
+                            className="solo-btn-secondary"
+                            disabled={busy}
+                            onClick={() => remove(manifest.id)}
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </>
                     )}
-                  </>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        !loading && (
+          <p className="solo-muted text-sm mt-3">
+            No extensions installed yet. Paste an author{" "}
+            <code>plugin.json</code> URL above to get started.
+          </p>
+        )
+      )}
     </div>
   );
 }

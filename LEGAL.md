@@ -43,6 +43,14 @@ If you think a title was blocked by mistake, open another issue (same prefix) wi
 - **You** are responsible for following the laws and terms that apply to you (including what you play or share).
 - This is a voluntary contact and exclusion process; it does not claim we have a statutory designated agent or that any liability limit applies automatically.
 
+## Third-party plugins
+
+Oxidesync defines a plugin **API** only. Stream plugins are published by their **authors** in separate repositories under those authors’ names and licenses. Official Oxidesync builds do **not** ship third-party stream plugin source.
+
+- Users install community plugins themselves and must acknowledge a third-party warning.
+- Any in-app **community links** directory is a list of URLs, **not** an endorsement or warranty.
+- Authors are responsible for their plugins. Oxidesync maintainers are not the distributors of those plugins’ code when it stays outside this repository.
+
 ## Software license
 
-The Oxidesync **source code** is licensed separately under the [MIT License](LICENSE). That license covers the software, not films, shows, artwork, or trademarks shown inside the app.
+The Oxidesync **source code** is licensed separately under the [MIT License](LICENSE). That license covers the software, not films, shows, artwork, trademarks, or third-party plugins shown or installed inside the app.

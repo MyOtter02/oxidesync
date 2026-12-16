@@ -1,0 +1,12 @@
+# Core maintainers review everything that lands on main.
+* @WonderWeasel01
+
+# Plugin / community directory — links and API docs only (no stream modules).
+/plugins/ @WonderWeasel01
+/plugins/guides/ @WonderWeasel01
+/plugins/community.json @WonderWeasel01
+
+# Release and legal
+/.github/ @WonderWeasel01
+/LEGAL.md @WonderWeasel01
+/LICENSE @WonderWeasel01

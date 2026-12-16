@@ -1,38 +1,40 @@
-**Submissions: English only.**
+**English only for guides and `plugin.json` text.**
 
-# Contributing stream plugins
+# Publishing a community plugin
 
-Oxidesync is a **catalog / list library** by default. Streaming is optional and only available through **reviewed plugins**.
+Oxidesync is a **catalog / list library**. Streaming is optional and unlocked by **plugins that live in the author’s own repository**.
 
-**Full guides (English only):** see this folder — start with [Quick start](./01-quick-start.md).
+**Oxidesync does not merge plugin implementation into this repo and does not ship third-party stream code in official builds.** Authors own their code, license, and updates. Users install plugins themselves and see a third-party warning.
 
-**PRs, `plugin.json` fields (name/description), and review notes must be in English.**
+## What Oxidesync owns
 
-The **TV proxy host** (LAN server, pairing, Play on TV shell) is **core**. Plugins do not ship their own proxy; they unlock the **`tv-proxy` surface** and supply stream URLs.
+- The **plugin API** (`plugin.json` shape, capabilities, declarative resolve templates).
+- The **TV proxy host** and catalog UI (core).
+- An optional **community directory** of *links* ([`../community.json`](../community.json)) — not an endorsement.
+
+## What you own
+
+- Your GitHub (or other) repo under **your** name and license.
+- Publishing releases / `plugin.json` yourself.
+- Support and liability for what your plugin does.
 
 ## Plugin surfaces (check only what you support)
 
-In `plugin.json`, **`capabilities` is a checklist**. Include a surface only if your plugin actually works with it. Omit the rest; the UI will stay off for those features.
+In `plugin.json`, **`capabilities` is a checklist**. Include a surface only if it works. Omit the rest.
 
 | Check | Capability | Unlocks |
 |-------|------------|---------|
 | ☐ | `play` | Play / Continue Watching in the library |
 | ☐ | `tv-proxy` | Play on TV / Send to TV (core proxy + your URL) |
-| ☐ | `party-share` | Catalog in the watch room, share party from a title |
+| ☐ | `party-share` | Catalog in the watch room |
 | ☐ | `series-next` | Soft next-episode helpers |
-
-Examples: play-only → `["play"]`. Full embed provider → `["play", "tv-proxy", "party-share"]`.
+| ☐ | `intro-skip` | Skip intro / credits companion |
 
 App helpers: `frontend/lib/plugins/surfaces.ts`.
 
-## Rules
+## Prefer declarative (no custom JS)
 
-1. **No arbitrary sideloading.** Only plugins listed in `plugins/registry.json` after merge.
-2. **Pull requests required.** Maintainers review before the extension appears under **Settings → Extensions**.
-3. **Prefer declarative plugins** (HTTPS URL templates, no custom JS). See [03-declarative-plugin.md](./03-declarative-plugin.md).
-4. **Builtin** (custom player / resolve) only when templates are not enough, and only after maintainer review. Prefer declarative first. See [07-builtin.md](./07-builtin.md). Builtin PRs must also add a loader line in `frontend/lib/plugins/moduleLoaders.ts`.
-
-### Minimal declarative example
+Declarative plugins map TMDB ids → HTTPS embed URLs. The app builds the URL; **your plugin runs no custom JavaScript** inside Oxidesync. That is the supported path for community installs.
 
 ```json
 {
@@ -41,10 +43,13 @@ App helpers: `frontend/lib/plugins/surfaces.ts`.
   "version": "1.0.0",
   "description": "Optional stream provider extension.",
   "author": "your-github-username",
-  "icon": "icon.svg",
-  "headerBg": "header.svg",
+  "icon": "https://raw.githubusercontent.com/you/your-plugin/main/icon.svg",
+  "headerBg": "https://raw.githubusercontent.com/you/your-plugin/main/header.svg",
+  "homepage": "https://example.com",
+  "repository": "https://github.com/you/your-plugin",
   "license": "MIT",
   "capabilities": ["play", "tv-proxy", "party-share"],
+  "permissions": ["resolve-https", "embed-frame"],
   "resolve": {
     "movie": "https://example.com/embed/movie/{id}",
     "tv": "https://example.com/embed/tv/{id}/{season}/{episode}"
@@ -52,26 +57,28 @@ App helpers: `frontend/lib/plugins/surfaces.ts`.
 }
 ```
 
-**Required branding:** every plugin must ship a square `icon` (logo) and a wide `headerBg` (header background). The Extensions card will not install without both.
+**Required:** square `icon`, wide `headerBg` (HTTPS URLs), and `repository` pointing at **your** source.
 
 Placeholders: `{id}`, `{season}`, `{episode}`, `{media}`.
 
-## How to submit
+See [Quick start](./01-quick-start.md), [Sandbox & permissions](./08-sandbox.md).
 
-1. Fork [WonderWeasel01/oxidesync](https://github.com/WonderWeasel01/oxidesync).
-2. Copy `plugins/catalog/example-declarative/` → `plugins/catalog/<your-id>/`.
-3. Edit `plugin.json` and add the same entry to `plugins/registry.json`.
-4. Open a PR: provider, **which capability checkboxes you marked** (and why any were left off), ToS/legal notes, desktop vs TV testing.
-5. After merge (and release if needed), users can turn it **On** under Settings → Extensions.
+## How users install
 
-## Without a plugin
+1. Publish `plugin.json` (and assets) on **your** repo.
+2. User opens **Settings → Extensions**, pastes the raw `plugin.json` URL (or picks a community link), reads the **third-party** warning, and confirms.
+3. Optional: open a PR that **only** adds a link entry to [`../community.json`](../community.json) (metadata + URLs — **no plugin source**). Maintainers may merge links without endorsing the plugin.
 
-- Browse / lists / bookmarks work.
-- Watch room still supports YouTube, HLS, direct links, and file upload.
-- Play, Play on TV, and party catalog stay off until a matching surface is active.
+## What not to do
 
-## Security
+- Do **not** open PRs that add `plugins/catalog/<id>/module` or other stream implementation into Oxidesync.
+- Do **not** expect Oxidesync to review or warranty your plugin.
+- Do **not** claim Oxidesync affiliation or official status.
 
-- Downloads (if any) must be HTTPS on `github.com` / `raw.githubusercontent.com` for this project.
-- Declarative plugins cannot run custom code.
-- Broken or malicious plugins will be removed from the registry.
+## Custom players / modules
+
+Custom iframe players and resolve modules stay in **your** project. Official Oxidesync builds do not load arbitrary remote JavaScript modules. See [Builtin / modules](./07-builtin.md) and [Sandbox](./08-sandbox.md).
+
+## Core repo contributions (API docs only)
+
+Fixes to guides, `plugin.json` schema docs, or community **link** entries use a normal PR to this repo with a **DCO** `Signed-off-by` line. See the root [CONTRIBUTING.md](../../CONTRIBUTING.md).

@@ -1,15 +1,19 @@
-**Guides & submissions: English only.**
+**Guides: English only.**
 
 # Example declarative plugin
 
-Copy this folder to start a new provider:
+Copy this folder into **your own repository** (not into Oxidesync):
 
 ```bash
-cp -R plugins/catalog/example-declarative plugins/catalog/my-stream
+cp -R plugins/catalog/example-declarative ~/src/my-oxidesync-plugin
+cd ~/src/my-oxidesync-plugin
+# git init && push to github.com/you/my-oxidesync-plugin
 ```
 
-Replace `icon.svg` (square logo) and `header.svg` (wide header background), then follow
+Replace `icon.svg` / `header.svg`, point `plugin.json` icon/headerBg at raw HTTPS URLs, then follow
 [Quick start](../../guides/01-quick-start.md).
+
+Users install via the raw `plugin.json` URL under **Settings → Extensions**.
 
 ## Capabilities checklist
 
@@ -24,6 +28,4 @@ In `plugin.json`, keep **only** the surfaces you support:
 
 Play-only example: `"capabilities": ["play"]`.
 
-Omit `tv-proxy` / `party-share` if you do not use those features.
-
-**Do not** add this stub to `registry.json`.
+**Do not** open a PR that merges your stream plugin into Oxidesync. Optional: add a **link only** to [`../../community.json`](../../community.json).

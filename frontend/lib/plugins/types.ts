@@ -82,7 +82,7 @@ export interface StreamPluginManifest {
   repository?: string;
   license?: string;
   capabilities: StreamCapability[];
-  /** Ships inside the app binary. */
+  /** Ships inside the app binary (official builds keep this empty for streams). */
   builtin?: boolean;
   /**
    * What this provider is for. Anime-focused plugins can stay enabled
@@ -97,13 +97,24 @@ export interface StreamPluginManifest {
   upstreamHosts?: string[];
   /**
    * Declarative embed templates. Placeholders: {id} {season} {episode}.
-   * Used for community plugins after GitHub review (no arbitrary code).
+   * Community path: no custom JS inside Oxidesync.
    */
   resolve?: {
     movie: string;
     tv: string;
   };
-  /** Official registry download (signed release asset). */
+  /**
+   * Declared permissions for sandboxing (see plugins/guides/08-sandbox.md).
+   * Declarative community installs typically use resolve-https + embed-frame.
+   */
+  permissions?: Array<
+    | "resolve-https"
+    | "embed-frame"
+    | "upstream-json"
+    | "intro-skip-api"
+    | string
+  >;
+  /** Author manifest URL or release asset (HTTPS GitHub / raw). */
   downloadUrl?: string;
   checksumSha256?: string;
   /**

@@ -500,23 +500,37 @@ export async function activateBundledPlugin(id: string): Promise<void> {
   emit();
 }
 
-/** Install (or re-enable) a shipped module, builtin, or reviewed declarative plugin. */
+/**
+ * Install (or re-enable) a plugin.
+ * Community installs must be declarative; official builds do not load remote JS modules.
+ * Callers must show the third-party warning before invoking this for non-builtin plugins.
+ */
 export async function installPlugin(
-  manifest: StreamPluginManifest
+  input: StreamPluginManifest
 ): Promise<EnablePluginResult> {
+  let manifest = input;
   requirePluginBranding(manifest);
   if (!manifest.builtin && manifest.downloadUrl) {
     if (!isOfficialDownloadUrl(manifest.downloadUrl)) {
       throw new Error(
-        "Plugin download must come from the official Oxidesync GitHub registry"
+        "Plugin manifest must be HTTPS on github.com or raw.githubusercontent.com (author’s repo)"
       );
     }
   }
   const hasModule = hasBundledModule(manifest.id);
   if (!manifest.builtin && !manifest.resolve && !hasModule) {
     throw new Error(
-      "Community plugins must be declarative (resolve templates) or ship a reviewed module"
+      "Community plugins must be declarative (resolve templates). Custom modules are not installed from remote URLs."
     );
+  }
+  if (!manifest.builtin && manifest.resolve) {
+    const perms = manifest.permissions || [];
+    if (perms.length === 0) {
+      manifest = {
+        ...manifest,
+        permissions: ["resolve-https", "embed-frame"],
+      };
+    }
   }
 
   const now = new Date().toISOString();
@@ -526,7 +540,7 @@ export async function installPlugin(
     id: manifest.id,
     enabled: true,
     installedAt: existing >= 0 ? list[existing].installedAt : now,
-    // Keep manifest for community modules so Extensions can show author/branding.
+    // Keep manifest for community installs so Extensions can show author/branding.
     manifest: manifest.builtin && !hasModule ? undefined : manifest,
   };
   if (existing >= 0) list[existing] = next;

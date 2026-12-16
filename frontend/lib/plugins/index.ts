@@ -86,11 +86,20 @@ export {
 } from "./surfaces";
 
 export {
+  BUNDLED_COMMUNITY_DIRECTORY,
   BUNDLED_REGISTRY,
   BUILTIN_MANIFESTS,
+  COMMUNITY_DIRECTORY_URL,
+  COMMUNITY_MANIFEST_HOSTS,
+  DEFAULT_COMMUNITY_DISCLAIMER,
+  fetchCommunityDirectory,
   fetchOfficialRegistry,
+  fetchPluginManifestFromUrl,
+  isCommunityManifestUrl,
   isOfficialDownloadUrl,
   OFFICIAL_REGISTRY_URL,
+  type CommunityDirectoryFile,
+  type CommunityListing,
   type PluginRegistryFile,
 } from "./registry";
 

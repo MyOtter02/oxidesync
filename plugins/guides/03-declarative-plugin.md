@@ -1,19 +1,19 @@
-**Guides & submissions: English only.**
+**Guides: English only.**
 
 # Declarative plugin
 
-Community plugins are **JSON-only**: no custom JS in the app. The host (`frontend/lib/plugins/declarative.ts`) fills URL templates.
+Community plugins are **JSON-only**: no custom JS in Oxidesync. The host (`frontend/lib/plugins/declarative.ts`) fills URL templates.
 
-## File layout
+Publish the pack in **your** repo. Official builds do not merge your source.
+
+## File layout (in your repository)
 
 ```text
-plugins/
-  my-stream/
-    plugin.json          # required
-    icon.svg             # required logo (square)
-    header.svg           # required header background (wide)
-    README.md            # optional: provider notes for reviewers
-  registry.json          # add an entry here too
+my-oxidesync-plugin/
+  plugin.json          # required (served as raw URL)
+  icon.svg             # required logo (square) — link via HTTPS in plugin.json
+  header.svg           # required header background (wide)
+  README.md            # optional
 ```
 
 ## `plugin.json` fields
@@ -23,48 +23,32 @@ plugins/
 | `id` | yes | Unique kebab-case id (`my-stream`) |
 | `name` | yes | Display name in Extensions |
 | `version` | yes | Semver-like string |
-| `description` | yes | Short, neutral (no “unlock Play” marketing) |
+| `description` | yes | Short, neutral |
 | `author` | yes | GitHub username or org |
-| `icon` | yes | Logo URL (square, app path or HTTPS) |
-| `headerBg` | yes | Header background (wide banner, app path or HTTPS) |
-| `capabilities` | yes | Surface checklist: only what you support (see [02-surfaces](./02-surfaces.md)). Omit `tv-proxy` / `party-share` if unused |
-| `resolve.movie` | yes* | HTTPS template for movies |
-| `resolve.tv` | yes* | HTTPS template for series |
+| `icon` | yes | Logo HTTPS URL (square) |
+| `headerBg` | yes | Header HTTPS URL (wide) |
+| `repository` | yes* | Your source repo URL |
+| `capabilities` | yes | Surface checklist (see [02-surfaces](./02-surfaces.md)) |
+| `permissions` | recommended | e.g. `["resolve-https","embed-frame"]` — see [08-sandbox](./08-sandbox.md) |
+| `resolve.movie` | yes | HTTPS template for movies |
+| `resolve.tv` | yes | HTTPS template for series |
 | `homepage` | no | Provider / docs |
 | `license` | no | e.g. `MIT` |
-| `builtin` | no | Only after maintainer approval (custom player). Community starts declarative; see [07-builtin](./07-builtin.md) |
+| `builtin` | no | Do **not** set for community plugins |
 
-\* Required for declarative (non-builtin) plugins.
+\* Required for community installs so users can open your source.
 
 ## Placeholders
 
-```text
-https://example.com/embed/movie/{id}
-https://example.com/embed/tv/{id}/{season}/{episode}
-https://example.com/{media}/{id}?s={season}&e={episode}
-```
+| Token | Replaced with |
+|-------|----------------|
+| `{id}` | TMDB id |
+| `{season}` | season number |
+| `{episode}` | episode number |
+| `{media}` | `movie` or `tv` |
 
-- Only **https://** is allowed at runtime.
-- `{id}` is the TMDB id (Oxidesync catalog).
+## Install
 
-## Example
+Users paste your raw `plugin.json` URL in **Settings → Extensions**, confirm the third-party warning, and enable. Optional community **link** entry: [`../community.json`](../community.json).
 
-See [`../catalog/example-declarative/plugin.json`](../catalog/example-declarative/plugin.json).
-
-## Registry
-
-The app fetches (with fallback to a bundled list):
-
-`https://raw.githubusercontent.com/WonderWeasel01/oxidesync/main/plugins/registry.json`
-
-After merge to `main`, the plugin appears in Extensions (may need app restart / refresh).
-
-## Limits
-
-| Can | Cannot |
-|-----|--------|
-| Embed URL from TMDB id | Run Playwright / scrape |
-| Unlock play / party-share / tv-proxy surfaces | Own postMessage protocol |
-| Sit next to core YouTube/files | Sideload from an arbitrary URL |
-
-When you need a custom player or anti-bot resolve → [07-builtin](./07-builtin.md).
+See [Quick start](./01-quick-start.md) and [CONTRIBUTING](./CONTRIBUTING.md).
