@@ -24,6 +24,11 @@ import { networkInterfaces } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDeviceLauncherHtml } from "./device-launcher.mjs";
+import {
+  ensureLocalTmdbConfig,
+  readTmdbKey as resolveTmdbKey,
+  tmdbBuildEnv,
+} from "../../scripts/tmdb-key.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "../..");
@@ -45,15 +50,9 @@ function readLocalConfig() {
 }
 
 function readTmdbKey() {
-  if (process.env.TMDB_API_KEY?.trim()) return process.env.TMDB_API_KEY.trim();
-  if (process.env.NEXT_PUBLIC_TMDB_API_KEY?.trim()) {
-    return process.env.NEXT_PUBLIC_TMDB_API_KEY.trim();
-  }
-  const json = readLocalConfig();
-  if (json.TMDB_API_KEY?.trim()) return json.TMDB_API_KEY.trim();
-  throw new Error(
-    "Missing TMDB API key. Set TMDB_API_KEY or create webos/data/config.local.json (see data/config.example.json)."
-  );
+  const key = resolveTmdbKey({ required: true });
+  ensureLocalTmdbConfig(key);
+  return key;
 }
 
 function isHomeLanHost(host) {
@@ -223,10 +222,10 @@ run("npm install", { cwd: frontendDir });
 
 const env = {
   ...process.env,
+  ...tmdbBuildEnv(tmdbKey),
   WEBOS_BUILD: "1",
   NEXT_PUBLIC_WEBOS: "1",
   NEXT_PUBLIC_TMDB_CLIENT: "1",
-  NEXT_PUBLIC_TMDB_API_KEY: tmdbKey,
   NEXT_PUBLIC_APP_NAME: "OxideSolo",
   NEXT_PUBLIC_API_URL: "",
   NEXT_PUBLIC_WS_URL: "",

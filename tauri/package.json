@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "node scripts/build.mjs && npm exec -- @tauri-apps/cli build",
+    "build": "node scripts/build.mjs --with-tauri",
     "package": "node scripts/package.mjs",
     "package:app": "node scripts/package.mjs",
     "package:light": "node scripts/package.mjs --tv-ipk light",

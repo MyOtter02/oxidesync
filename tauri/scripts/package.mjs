@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateDmgBackground } from "./generate-dmg-background.mjs";
+import {
+  ensureLocalTmdbConfig,
+  readTmdbKey,
+  tmdbBuildEnv,
+} from "../../scripts/tmdb-key.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const desktop = path.resolve(__dirname, "..");
@@ -342,17 +347,24 @@ function signMacApp(appPath) {
 }
 
 if (!distOnly) {
+  const tmdbKey = readTmdbKey({ required: true });
+  ensureLocalTmdbConfig(tmdbKey);
+  const tmdbEnv = tmdbBuildEnv(tmdbKey);
+  Object.assign(process.env, tmdbEnv);
+
   ensureDeps();
   buildTvIpk(tvIpkVariant);
   console.log(`▶ Bygger Oxidesync (Tauri .app) · TV IPK=${tvIpkVariant}...`);
   run("node", ["scripts/build.mjs"], desktop, {
     ...process.env,
+    ...tmdbEnv,
     OXIDESYNC_TV_IPK: tvIpkVariant,
   });
   // Pass signing identity to Tauri when available (Developer ID / env).
   const identity = resolveSigningIdentity();
   const tauriEnv = {
     ...process.env,
+    ...tmdbEnv,
     ...(identity ? { APPLE_SIGNING_IDENTITY: identity } : {}),
   };
   // Tauri builds .app only; branded DMG is owned by tauri/ (dmgbuild).

@@ -7,6 +7,20 @@
 - Rust 1.75+
 - Node.js 22+
 - Xcode Command Line Tools (macOS)
+- **TMDB API key** for catalog (baked into installers — end users do not enter one)
+
+Set the key before release builds (never commit it):
+
+```bash
+# Option A — environment (used by CI via GitHub secret TMDB_API_KEY)
+export TMDB_API_KEY=your_v3_key
+
+# Option B — gitignored local file
+cp ../webos/data/config.example.json ../webos/data/config.local.json
+# edit TMDB_API_KEY in config.local.json
+```
+
+`npm run build` / `npm run package` **fail** if the key is missing, so every shipped binary includes catalog OOTB.
 
 ## Development
 

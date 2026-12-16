@@ -17,7 +17,7 @@ Aliases: `build` / `build:hosted` / `package:light` → light · `build:full` / 
 
 ```bash
 cp webos/data/config.example.json webos/data/config.local.json
-# edit TMDB_API_KEY
+# edit TMDB_API_KEY (required for full/default IPK; also used by desktop release builds)
 ```
 
 Or:

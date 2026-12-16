@@ -90,6 +90,8 @@ Building from source, Docker, architecture, and the sync protocol live in the re
 - Marketing site & release API → [website/README.md](website/README.md)
 - Themes → [themes/README.md](themes/README.md)
 
+**Catalog (TMDB):** release builds bake in your key so installs work without user setup. Add a GitHub Actions secret named `TMDB_API_KEY`, then tag `v*` (or run the **Release** workflow). Locally: `export TMDB_API_KEY=…` or `webos/data/config.local.json` (gitignored). Never commit the key.
+
 ---
 
 ## 📄 License & legal

@@ -69,15 +69,49 @@ async fn backend_serves_ui(base_url: &str) -> bool {
         .unwrap_or(false)
 }
 
-fn read_tmdb_key_from_repo() -> Option<String> {
-    let backend = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let config = backend.join("../../webos/data/config.local.json");
-    let text = std::fs::read_to_string(config).ok()?;
+fn read_tmdb_key_from_json(path: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(path).ok()?;
     let json: serde_json::Value = serde_json::from_str(&text).ok()?;
-    json.get("TMDB_API_KEY")?
+    json.get("TMDB_API_KEY")
+        .or_else(|| json.get("TMDB_READ_ACCESS_TOKEN"))?
         .as_str()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
+}
+
+fn read_tmdb_key_from_repo() -> Option<String> {
+    let backend = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    read_tmdb_key_from_json(&backend.join("../../webos/data/config.local.json"))
+}
+
+/// Compile-time key from release/CI builds (`TMDB_API_KEY=… cargo/tauri build`).
+fn bundled_tmdb_key() -> Option<&'static str> {
+    option_env!("TMDB_API_KEY")
+        .or_else(|| option_env!("NEXT_PUBLIC_TMDB_API_KEY"))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+}
+
+fn resolve_runtime_tmdb_key() -> Option<String> {
+    if let Ok(key) = std::env::var("TMDB_API_KEY") {
+        let trimmed = key.trim();
+        if !trimmed.is_empty() {
+            return Some(trimmed.to_string());
+        }
+    }
+    if let Some(key) = bundled_tmdb_key() {
+        return Some(key.to_string());
+    }
+    // Packaged installs: seeded config under OXIDESYNC_TV_ROOT / OXIDESYNC_ROOT.
+    for env_name in ["OXIDESYNC_TV_ROOT", "OXIDESYNC_ROOT"] {
+        if let Ok(root) = std::env::var(env_name) {
+            let cfg = PathBuf::from(root).join("webos/data/config.local.json");
+            if let Some(key) = read_tmdb_key_from_json(&cfg) {
+                return Some(key);
+            }
+        }
+    }
+    read_tmdb_key_from_repo()
 }
 
 fn apply_backend_env(
@@ -96,10 +130,8 @@ fn apply_backend_env(
         uploads.to_string_lossy().to_string(),
     );
 
-    if std::env::var("TMDB_API_KEY").ok().filter(|s| !s.trim().is_empty()).is_none() {
-        if let Some(key) = read_tmdb_key_from_repo() {
-            std::env::set_var("TMDB_API_KEY", key);
-        }
+    if let Some(key) = resolve_runtime_tmdb_key() {
+        std::env::set_var("TMDB_API_KEY", key);
     }
 
     if let Some(dir) = static_dir {

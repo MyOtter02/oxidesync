@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  ensureLocalTmdbConfig,
+  readTmdbKey,
+} from "../../scripts/tmdb-key.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
@@ -92,16 +96,21 @@ function syncTvRoot() {
     path.join(destRoot, "plugins", "registry.json")
   );
 
-  // Writable data dir placeholder; runtime copies TMDB key from app support.
+  // Writable data dir + baked TMDB key for packaged installs (OOTB catalog).
   fs.mkdirSync(path.join(destRoot, "webos", "data"), { recursive: true });
   copyFile(
     path.join(root, "webos", "data", "config.example.json"),
     path.join(destRoot, "webos", "data", "config.example.json")
   );
-  const localCfg = path.join(root, "webos", "data", "config.local.json");
-  if (fs.existsSync(localCfg)) {
-    // Bundle TMDB key so packaged Macs can resolve catalog without repo.
+  const tmdbKey = readTmdbKey({ required: false });
+  if (tmdbKey) {
+    const localCfg = ensureLocalTmdbConfig(tmdbKey);
     copyFile(localCfg, path.join(destRoot, "webos", "data", "config.local.json"));
+    console.log("  + webos/data/config.local.json (TMDB key baked for installers)");
+  } else {
+    console.warn(
+      "  ! No TMDB key — set TMDB_API_KEY or webos/data/config.local.json before release builds"
+    );
   }
 
   // webOS CLI (@webos-tools/cli) — required for pair/install on fresh Macs.

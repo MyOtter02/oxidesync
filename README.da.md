@@ -90,6 +90,8 @@ Byg fra kilde, Docker, arkitektur og sync-protokol findes i repo-mapperne:
 - Marketing-site & release-API → [website/README.md](website/README.md)
 - Themes → [themes/README.da.md](themes/README.da.md)
 
+**Katalog (TMDB):** release-builds bager din nøgle ind, så installationer virker uden bruger-setup. Tilføj GitHub Actions-secret `TMDB_API_KEY`, og tag `v*` (eller kør **Release**-workflow). Lokalt: `export TMDB_API_KEY=…` eller `webos/data/config.local.json` (gitignored). Commit aldrig nøglen.
+
 ---
 
 ## 📄 Licens & jura

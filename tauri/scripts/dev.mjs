@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readTmdbKey as resolveTmdbKey } from "../../scripts/tmdb-key.mjs";
 import { syncBundledResources } from "./sync-resources.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -125,20 +126,7 @@ async function waitForBackend(maxAttempts = 60) {
 }
 
 function readTmdbKey() {
-  if (process.env.TMDB_API_KEY?.trim()) return process.env.TMDB_API_KEY.trim();
-  if (process.env.NEXT_PUBLIC_TMDB_API_KEY?.trim()) {
-    return process.env.NEXT_PUBLIC_TMDB_API_KEY.trim();
-  }
-  const localPath = path.join(root, "webos", "data", "config.local.json");
-  try {
-    if (fs.existsSync(localPath)) {
-      const json = JSON.parse(fs.readFileSync(localPath, "utf8"));
-      if (json.TMDB_API_KEY?.trim()) return json.TMDB_API_KEY.trim();
-    }
-  } catch {
-    /* ignore */
-  }
-  return "";
+  return resolveTmdbKey({ required: false });
 }
 
 function startBackend() {

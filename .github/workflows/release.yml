@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+  NEXT_PUBLIC_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require TMDB_API_KEY secret
+        shell: bash
+        run: |
+          if [ -z "${TMDB_API_KEY}" ]; then
+            echo "::error::Set repository secret TMDB_API_KEY (Settings → Secrets → Actions)."
+            exit 1
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tauri/package-lock.json
+            webos/package-lock.json
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            backend
+            tauri/src-tauri
+          shared-key: windows-release
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install webos deps (TV bundle)
+        working-directory: webos
+        run: npm ci
+
+      - name: Install Tauri deps
+        working-directory: tauri
+        run: npm ci
+
+      - name: Build Windows app + NSIS installer
+        working-directory: tauri
+        run: npm run build
+
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          mkdir -p dist-upload
+          # Prefer NSIS/MSI installers; fall back to portable exe
+          shopt -s globstar nullglob
+          for f in \
+            backend/target/**/bundle/nsis/* \
+            backend/target/**/bundle/msi/* \
+            tauri/src-tauri/target/**/bundle/nsis/* \
+            tauri/src-tauri/target/**/bundle/msi/* \
+            backend/target/release/bundle/nsis/* \
+            backend/target/release/bundle/msi/*
+          do
+            [ -f "$f" ] && cp -f "$f" dist-upload/
+          done
+          if [ -z "$(ls -A dist-upload 2>/dev/null)" ]; then
+            echo "No installer found under bundle/; searching for setup.exe…"
+            find backend/target tauri/src-tauri/target -type f \( -iname '*setup.exe' -o -iname '*.msi' \) -print -exec cp -f {} dist-upload/ \; 2>/dev/null || true
+          fi
+          ls -la dist-upload
+          test -n "$(ls -A dist-upload)"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist-upload/
+          if-no-files-found: error
+
+      - name: Attach to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-upload/*
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -45,6 +45,8 @@ webos/tools/node_modules/
 webos/logs/
 webos/*.ipk
 webos/data/config.local.json
+# Never commit baked TMDB keys from package sync
+tauri/src-tauri/resources/tv-root/webos/data/config.local.json
 webos/data/.continue-watching.json
 webos/data/.bookmarks.json
 webos/data/.plugins.json
