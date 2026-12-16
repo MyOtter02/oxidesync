@@ -14,10 +14,7 @@
 
 Guides er **på engelsk** (krævet):
 
-1. **Kopiér + upload** → [`guides/CONTRIBUTING.md`](./guides/CONTRIBUTING.md)  
-   - Download/kopi af `example-declarative`  
-   - Upload til dit eget offentlige GitHub-repo (terminal eller GitHub Desktop)  
-2. **Hele beginner-flowet** → [`guides/01-quick-start.md`](./guides/01-quick-start.md)  
-   - `plugin.json`, raw install-URL, test i appen  
+1. [`guides/CONTRIBUTING.md`](./guides/CONTRIBUTING.md) — **kun clean `git clone`**, upload, lokale test-kommandoer, knapper + FAQ  
+2. [`guides/01-quick-start.md`](./guides/01-quick-start.md) — hele beginner-flowet  
 
-Kort oversigt også i [`README.md`](./README.md).
+Se også knapperne i [`README.md`](./README.md).

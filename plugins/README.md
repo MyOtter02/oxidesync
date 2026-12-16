@@ -20,33 +20,37 @@
 
 ## New developer? Start here
 
-1. **Copy + upload guide** → **[CONTRIBUTING](./guides/CONTRIBUTING.md)**  
-   - How to **download / copy** `example-declarative`  
-   - How to **upload** to your own public GitHub repo (git or GitHub Desktop)  
-2. **Full beginner walkthrough** → **[Quick start](./guides/01-quick-start.md)**  
-   - Edit `plugin.json`, raw install URL, test in the app, optional community link  
+<p align="center">
+  <a href="./guides/CONTRIBUTING.md#1-download-clean-install"><img src="https://img.shields.io/badge/1-Download-0A84FF?style=for-the-badge" alt="Download"></a>
+  <a href="./guides/CONTRIBUTING.md#2-upload--send-in-publish-on-github"><img src="https://img.shields.io/badge/2-Upload-ff69b4?style=for-the-badge" alt="Upload"></a>
+  <a href="./guides/CONTRIBUTING.md#3-test-locally-does-it-work"><img src="https://img.shields.io/badge/3-Test_locally-22c55e?style=for-the-badge" alt="Test"></a>
+  <a href="./guides/CONTRIBUTING.md#faq"><img src="https://img.shields.io/badge/FAQ-111827?style=for-the-badge" alt="FAQ"></a>
+  <a href="./guides/CONTRIBUTING.md#4-need-help"><img src="https://img.shields.io/badge/Need_help-f59e0b?style=for-the-badge" alt="Help"></a>
+</p>
 
-**Short version:**
+1. **[CONTRIBUTING](./guides/CONTRIBUTING.md)** — clean `git clone`, upload, local test commands, FAQ  
+2. **[Quick start](./guides/01-quick-start.md)** — full beginner walkthrough  
+
+**Short version (always clean install):**
 
 ```bash
-# 1) Copy template out of Oxidesync
+git clone https://github.com/WonderWeasel01/oxidesync.git
+cd oxidesync
 cp -R plugins/catalog/example-declarative ~/my-oxidesync-plugin
 cd ~/my-oxidesync-plugin
 
-# 2) Upload to YOUR public GitHub repo (after creating it on github.com/new)
+# Create a PUBLIC repo on github.com/new, then:
 git init && git add . && git commit -m "Initial plugin"
 git branch -M main
 git remote add origin https://github.com/YOUR_USER/my-oxidesync-plugin.git
 git push -u origin main
 ```
 
-Then install with:
+Install in **Settings → Extensions** with:
 
 ```text
 https://raw.githubusercontent.com/YOUR_USER/my-oxidesync-plugin/main/plugin.json
 ```
-
-in **Settings → Extensions**.
 
 ---
 

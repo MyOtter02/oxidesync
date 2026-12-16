@@ -6,9 +6,9 @@ Thank you for helping with the **core app** (catalog UI, TV proxy host, themes s
 
 Do **not** put your plugin code in this repo.
 
-1. **How to copy the template + upload to GitHub:**  
+1. **Clean clone + upload + local test + FAQ:**  
    [`plugins/guides/CONTRIBUTING.md`](plugins/guides/CONTRIBUTING.md)  
-2. **Full beginner walkthrough (edit, install, test):**  
+2. **Full beginner walkthrough:**  
    [`plugins/guides/01-quick-start.md`](plugins/guides/01-quick-start.md)  
 3. Users install your raw `plugin.json` URL in **Settings → Extensions**  
 4. Optional later: PR a **link only** to [`plugins/community.json`](plugins/community.json)
