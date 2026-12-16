@@ -153,7 +153,7 @@ npm run dev
 
 ### Install in the app
 
-**Settings → Extensions** → paste the raw `plugin.json` URL → accept third-party warning → Enable → test **Play**.
+After your link is in `community.json`: **Settings → Extensions** → Install from Marketplace → accept third-party warning → test **Play**.
 
 Full test checklist: [CONTRIBUTING — Test locally](./CONTRIBUTING.md#3-test-locally-does-it-work).
 

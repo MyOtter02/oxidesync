@@ -27,7 +27,7 @@ export const OFFICIAL_REGISTRY_HOSTS = COMMUNITY_MANIFEST_HOSTS;
 
 /**
  * Shipped empty catalog — official builds do not bundle stream plugins.
- * Community installs are user-driven from third-party URLs.
+ * Community installs come from plugins/community.json (project directory).
  */
 export const BUILTIN_MANIFESTS: StreamPluginManifest[] = [
   ...BUNDLED_STREAM_MANIFESTS,
@@ -202,41 +202,18 @@ export async function fetchCommunityDirectory(
 }
 
 /**
- * Merge remote community manifests (when directory entries are expanded)
- * with the empty local shipped catalog.
+ * Shipped / local registry only.
+ * Marketplace UI loads community.json separately (links + install on demand).
  */
 export async function fetchOfficialRegistry(
-  signal?: AbortSignal
+  _signal?: AbortSignal
 ): Promise<PluginRegistryFile> {
-  const dir = await fetchCommunityDirectory(signal);
   const byId = new Map<string, StreamPluginManifest>();
   for (const p of ALL_REGISTRY_MANIFESTS) byId.set(p.id, p);
   for (const p of BUILTIN_MANIFESTS) byId.set(p.id, p);
-
-  // Directory is links-only; expand lightweight stubs so the UI can show cards
-  // before the user fetches the full author manifest.
-  for (const listing of dir.listings) {
-    if (byId.has(listing.id)) continue;
-    byId.set(listing.id, {
-      id: listing.id,
-      name: listing.name,
-      version: "—",
-      description: listing.description || "",
-      author: listing.author,
-      icon: "",
-      headerBg: "",
-      repository: listing.repository,
-      homepage: listing.homepage,
-      license: listing.license,
-      capabilities: [],
-      downloadUrl: listing.manifestUrl,
-      builtin: false,
-    });
-  }
-
   return {
-    schemaVersion: 1,
-    updatedAt: dir.updatedAt,
+    schemaVersion: BUNDLED_REGISTRY.schemaVersion,
+    updatedAt: BUNDLED_REGISTRY.updatedAt,
     plugins: [...byId.values()],
   };
 }

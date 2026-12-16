@@ -49,6 +49,6 @@ my-oxidesync-plugin/
 
 ## Install
 
-Users paste your raw `plugin.json` URL in **Settings → Extensions**, confirm the third-party warning, and enable. Optional community **link** entry: [`../community.json`](../community.json).
+Users install from **Settings → Extensions** after your link lands in [`../community.json`](../community.json). They confirm the third-party warning, then Install pulls your raw `plugin.json`.
 
 See [Quick start](./01-quick-start.md) and [CONTRIBUTING](./CONTRIBUTING.md).

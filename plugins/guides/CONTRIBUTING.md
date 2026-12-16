@@ -317,7 +317,7 @@ So you always get the current `example-declarative` template and docs. Old copie
 
 ### Can I install from a file on my disk?
 
-No. Official installs use **HTTPS** `raw.githubusercontent.com` (or `github.com`) URLs only. Push to a public repo first, then paste the raw URL.
+No. Marketplace installs pull your **HTTPS** `manifestUrl` from `community.json` (`raw.githubusercontent.com` / `github.com` only). Push a public repo, then PR the link.
 
 ### My raw URL is 404
 

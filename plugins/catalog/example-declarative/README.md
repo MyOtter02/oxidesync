@@ -13,7 +13,7 @@ cd ~/src/my-oxidesync-plugin
 Replace `icon.svg` / `header.svg`, point `plugin.json` icon/headerBg at raw HTTPS URLs, then follow
 [Quick start](../../guides/01-quick-start.md).
 
-Users install via the raw `plugin.json` URL under **Settings → Extensions**.
+Users install from the Extensions marketplace after a link is added to `community.json`.
 
 ## Capabilities checklist
 

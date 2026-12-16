@@ -10,8 +10,7 @@ Do **not** put your plugin code in this repo.
    [`plugins/guides/CONTRIBUTING.md`](plugins/guides/CONTRIBUTING.md)  
 2. **Full beginner walkthrough:**  
    [`plugins/guides/01-quick-start.md`](plugins/guides/01-quick-start.md)  
-3. Users install your raw `plugin.json` URL in **Settings → Extensions**  
-4. Optional later: PR a **link only** to [`plugins/community.json`](plugins/community.json)
+3. Optional: PR a **link only** into [`plugins/community.json`](plugins/community.json) — users install from the Extensions marketplace
 
 **Do not** open pull requests that add stream plugin implementations under `plugins/catalog/<id>/` (except improving the `example-declarative` **template**).
 
