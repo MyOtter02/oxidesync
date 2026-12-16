@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AnimePlaybackSettingsModal } from "@/components/solo/AnimePlaybackSettingsModal";
 import { WarpSecureNetworkPrompt } from "@/components/solo/WarpSecureNetworkPrompt";
@@ -8,10 +8,12 @@ import {
   ALL_REGISTRY_MANIFESTS,
   BUNDLED_REGISTRY,
   DEFAULT_COMMUNITY_DISCLAIMER,
+  compareCommunityScore,
   fetchCommunityDirectory,
   fetchOfficialRegistry,
   fetchPluginManifestFromUrl,
   getActiveStreamPluginId,
+  getCommunityVoteCounts,
   installPlugin,
   isAnimeFocusedManifest,
   listInstalledPlugins,
@@ -19,7 +21,9 @@ import {
   restartAppToActivatePlugin,
   isStreamProviderManifest,
   setActiveStreamPlugin,
+  setCommunityVote,
   setPluginEnabled,
+  subscribeCommunityVotes,
   subscribePluginHost,
   uninstallPlugin,
   type CommunityListing,
@@ -31,6 +35,46 @@ import { shouldShowWarpSecurePrompt } from "@/lib/warpSecurePrompt";
 const THIRD_PARTY_CONFIRM =
   "This is third-party code from the plugin author — not reviewed or endorsed by Oxidesync.\n\n" +
   "You install and use it at your own risk. Continue?";
+
+function PluginCommunityVotes({ pluginId }: { pluginId: string }) {
+  const [, setTick] = useState(0);
+  useEffect(() => subscribeCommunityVotes(() => setTick((n) => n + 1)), []);
+  const { up, down, score, mine } = getCommunityVoteCounts(pluginId);
+
+  return (
+    <div
+      className="solo-plugin-votes"
+      role="group"
+      aria-label="Community votes on this device"
+    >
+      <button
+        type="button"
+        className={`solo-plugin-vote${mine === "up" ? " is-active is-up" : ""}`}
+        aria-pressed={mine === "up"}
+        aria-label="Upvote"
+        title="Upvote (this device)"
+        onClick={() => setCommunityVote(pluginId, "up")}
+      >
+        <span aria-hidden>▲</span>
+        <span className="solo-plugin-vote-count">{up}</span>
+      </button>
+      <span className="solo-plugin-vote-score" title="Score on this device">
+        {score > 0 ? `+${score}` : String(score)}
+      </span>
+      <button
+        type="button"
+        className={`solo-plugin-vote${mine === "down" ? " is-active is-down" : ""}`}
+        aria-pressed={mine === "down"}
+        aria-label="Downvote"
+        title="Downvote (this device)"
+        onClick={() => setCommunityVote(pluginId, "down")}
+      >
+        <span aria-hidden>▼</span>
+        <span className="solo-plugin-vote-count">{down}</span>
+      </button>
+    </div>
+  );
+}
 
 function PluginCardHeader({
   manifest,
@@ -84,6 +128,7 @@ export function PluginManager() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [manifestUrl, setManifestUrl] = useState("");
+  const [voteTick, setVoteTick] = useState(0);
   const [warpPromptOpen, setWarpPromptOpen] = useState(false);
   const [warpPromptPlugin, setWarpPromptPlugin] = useState<string | null>(
     null
@@ -135,6 +180,10 @@ export function PluginManager() {
   );
 
   useEffect(() => subscribePluginHost(refreshLocal), [refreshLocal]);
+  useEffect(
+    () => subscribeCommunityVotes(() => setVoteTick((n) => n + 1)),
+    []
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -299,6 +348,15 @@ export function PluginManager() {
   const visibleCatalog = catalog.filter(
     (m) => installedIds.has(m.id) || m.resolve || m.builtin
   );
+  const sortedListings = useMemo(
+    () =>
+      [...listings].sort((a, b) => {
+        const byScore = compareCommunityScore(a.id, b.id);
+        if (byScore !== 0) return byScore;
+        return a.name.localeCompare(b.name);
+      }),
+    [listings, voteTick]
+  );
 
   return (
     <div className="solo-settings-section solo-settings-plugins">
@@ -366,17 +424,21 @@ export function PluginManager() {
           <h3 className="solo-plugin-community-title">Community links</h3>
           <p className="solo-muted text-sm">
             Open directory entries — still third-party, not reviewed by
-            Oxidesync.
+            Oxidesync. Up/down votes are saved on this device and sort the list;
+            they are not a global ranking or endorsement.
           </p>
           <ul className="solo-plugin-community-list">
-            {listings.map((listing) => (
+            {sortedListings.map((listing) => (
               <li key={listing.id} className="solo-plugin-community-item">
-                <div>
-                  <strong>{listing.name}</strong>
-                  <span className="solo-plugin-meta"> by {listing.author}</span>
-                  {listing.description ? (
-                    <p className="solo-plugin-desc">{listing.description}</p>
-                  ) : null}
+                <div className="solo-plugin-community-main">
+                  <PluginCommunityVotes pluginId={listing.id} />
+                  <div>
+                    <strong>{listing.name}</strong>
+                    <span className="solo-plugin-meta"> by {listing.author}</span>
+                    {listing.description ? (
+                      <p className="solo-plugin-desc">{listing.description}</p>
+                    ) : null}
+                  </div>
                 </div>
                 <div className="solo-plugin-card-actions">
                   <button
@@ -463,6 +525,9 @@ export function PluginManager() {
                         <span className="solo-plugin-badge">Third-party</span>
                       )}
                     </div>
+                    {!manifest.builtin ? (
+                      <PluginCommunityVotes pluginId={manifest.id} />
+                    ) : null}
 
                     {manifest.author ? (
                       <p className="solo-plugin-meta">by {manifest.author}</p>

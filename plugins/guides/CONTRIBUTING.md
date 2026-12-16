@@ -68,6 +68,7 @@ See [Quick start](./01-quick-start.md), [Sandbox & permissions](./08-sandbox.md)
 1. Publish `plugin.json` (and assets) on **your** repo.
 2. User opens **Settings → Extensions**, pastes the raw `plugin.json` URL (or picks a community link), reads the **third-party** warning, and confirms.
 3. Optional: open a PR that **only** adds a link entry to [`../community.json`](../community.json) (metadata + URLs — **no plugin source**). Maintainers may merge links without endorsing the plugin.
+4. Users can **upvote / downvote** community links and installed third-party plugins on their own device. Scores sort the local list; they are **not** a global Oxidesync ranking or endorsement.
 
 ## What not to do
 

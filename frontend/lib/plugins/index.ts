@@ -119,3 +119,13 @@ export {
 } from "./bundled";
 export { createDeclarativePlugin } from "./declarative";
 export { tryParseActiveStreamInput } from "./resolveInput";
+
+export {
+  clearCommunityVote,
+  compareCommunityScore,
+  getCommunityVote,
+  getCommunityVoteCounts,
+  setCommunityVote,
+  subscribeCommunityVotes,
+  type CommunityVote,
+} from "./communityVotes";

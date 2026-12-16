@@ -5693,6 +5693,83 @@ html.webos-tv .solo-search-grid .solo-card,
   background: rgba(255, 255, 255, 0.03);
 }
 
+.solo-plugin-community-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.solo-plugin-votes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0.35rem 0 0.15rem;
+  flex-shrink: 0;
+}
+
+.solo-plugin-community-main .solo-plugin-votes {
+  margin: 0.1rem 0 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.solo-plugin-vote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 2.1rem;
+  padding: 0.2rem 0.35rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.22);
+  color: color-mix(in srgb, var(--ox-text) 72%, transparent);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.solo-plugin-vote:hover,
+.solo-plugin-vote:focus-visible {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--ox-text);
+  outline: none;
+}
+
+.solo-plugin-vote.is-active.is-up {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.14);
+  color: rgb(110, 231, 183);
+}
+
+.solo-plugin-vote.is-active.is-down {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.14);
+  color: rgb(252, 165, 165);
+}
+
+.solo-plugin-vote-count {
+  font-variant-numeric: tabular-nums;
+  min-width: 0.7rem;
+  text-align: center;
+}
+
+.solo-plugin-vote-score {
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ox-text) 55%, transparent);
+  min-width: 1.4rem;
+  text-align: center;
+}
+
+.solo-plugin-community-main .solo-plugin-vote-score {
+  order: 0;
+}
+
 .solo-settings-block {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.85rem;
