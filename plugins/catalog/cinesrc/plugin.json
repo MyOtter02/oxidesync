@@ -1,0 +1,22 @@
+{
+  "id": "cinesrc",
+  "name": "CineSrc",
+  "version": "1.0.0",
+  "description": "Community plugin: optional CineSrc embeds for Play, TV proxy, and watch-room catalog.",
+  "author": "MyOtter02",
+  "icon": "/plugins/cinesrc.png",
+  "headerBg": "/plugins/cinesrc-header.png",
+  "homepage": "https://cinesrc.st",
+  "repository": "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/cinesrc",
+  "license": "MIT",
+  "capabilities": ["play", "tv-proxy", "party-share", "series-next"],
+  "permissions": ["resolve-https", "embed-frame"],
+  "builtin": true,
+  "implementation": {
+    "kind": "builtin",
+    "module": "plugins/catalog/cinesrc/module/index.ts",
+    "player": "plugins/catalog/cinesrc/module/Player.tsx",
+    "tvResolveProfile": "plugins/catalog/cinesrc/tv-resolve-profile.mjs",
+    "notes": "Custom iframe postMessage sync (cinesrc:command seek / timeupdate) for Oxide +/-10 and progress. Wired via moduleLoaders.ts."
+  }
+}

@@ -17,4 +17,7 @@ type LoadedModule = {
 export const BUNDLED_MODULE_LOADERS: Record<
   string,
   () => Promise<LoadedModule>
-> = {};
+> = {
+  cinesrc: () =>
+    import("@oxidesync-plugins/cinesrc/module") as Promise<LoadedModule>,
+};
