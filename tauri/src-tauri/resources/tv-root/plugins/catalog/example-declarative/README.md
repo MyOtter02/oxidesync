@@ -1,31 +1,18 @@
-**Guides: English only.**
+# Example declarative plugin (template)
 
-# Example declarative plugin
-
-Copy this folder into **your own repository** (not into Oxidesync):
+Copy this folder to `plugins/catalog/<your-id>/` inside an Oxidesync fork.
 
 ```bash
-cp -R plugins/catalog/example-declarative ~/src/my-oxidesync-plugin
-cd ~/src/my-oxidesync-plugin
-# git init && push to github.com/you/my-oxidesync-plugin
+cp -R plugins/catalog/example-declarative plugins/catalog/my-stream
 ```
 
-Replace `icon.svg` / `header.svg`, point `plugin.json` icon/headerBg at raw HTTPS URLs, then follow
-[Quick start](../../guides/01-quick-start.md).
+Then:
 
-Users install from the Extensions marketplace after a link is added to `community.json`.
+1. Remove `"template": true` from `plugin.json`  
+2. Set `id`, branding URLs, and `resolve.movie` / `resolve.tv`  
+3. Run `node scripts/sync-marketplace.mjs`  
+4. Open a PR  
 
-## Capabilities checklist
+Users install from the Extensions marketplace after merge.
 
-In `plugin.json`, keep **only** the surfaces you support:
-
-| Capability | Include when… |
-|------------|----------------|
-| `play` | Solo Play works with your embeds |
-| `tv-proxy` | Play on TV works via the core TV proxy |
-| `party-share` | Watch-room catalog / share works |
-| `series-next` | Stable season/episode URL form for soft next |
-
-Play-only example: `"capabilities": ["play"]`.
-
-**Do not** open a PR that merges your stream plugin into Oxidesync. Optional: add a **link only** to [`../../community.json`](../../community.json).
+Prefer declarative resolve for Marketplace. If you later need a custom `module/`, you must also wire `frontend/lib/plugins/moduleLoaders.ts` (and typings) — see [../../guides/07-builtin.md](../../guides/07-builtin.md).

@@ -1,10 +1,11 @@
 /**
  * Static import paths for shipped plugin modules (community or core).
  * Bundlers (webpack / Next static export) cannot discover variable-only imports,
- * so each registry plugin with a `module/` folder needs one entry here.
+ * so each plugin with a `module/` folder needs one entry here — required for the
+ * module to load. Docs: plugins/guides/07-builtin.md
  *
- * Keep in sync with `plugins/registry.json` module plugins.
- * Add a loader when you paste a community module into plugins/catalog/<id>/.
+ * Keep in sync with `plugins/registry.json` module plugins when applicable.
+ * When you add plugins/catalog/<id>/module/, add a loader here (allowed / required).
  */
 import type { StreamPlugin, StreamPluginManifest } from "./types";
 

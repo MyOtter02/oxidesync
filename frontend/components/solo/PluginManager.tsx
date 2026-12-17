@@ -9,8 +9,6 @@ import { WarpSecureNetworkPrompt } from "@/components/solo/WarpSecureNetworkProm
 import {
   DEFAULT_COMMUNITY_DISCLAIMER,
   fetchCommunityDirectory,
-  fetchCommunityListingPreview,
-  fetchPluginManifestFromUrl,
   getActiveStreamPluginId,
   getCommunityInstallCount,
   getCommunityVoteCounts,
@@ -18,6 +16,7 @@ import {
   isAnimeFocusedManifest,
   listInstalledPlugins,
   listManifestSurfaces,
+  previewFromListing,
   restartAppToActivatePlugin,
   isStreamProviderManifest,
   setActiveStreamPlugin,
@@ -27,7 +26,6 @@ import {
   subscribePluginHost,
   uninstallPlugin,
   type CommunityListing,
-  type CommunityListingPreview,
   type StreamPluginManifest,
 } from "@/lib/plugins";
 import { openExternal } from "@/lib/openExternal";
@@ -145,25 +143,23 @@ function AppConfirmModal({
   );
 }
 
-/** Card data from community.json + live branding from the author’s plugin.json. */
-function listingToCardManifest(
-  listing: CommunityListing,
-  preview?: CommunityListingPreview | null
-): StreamPluginManifest {
+/** Card data from plugins/catalog/<id>/plugin.json (via marketplace index). */
+function listingToCardManifest(listing: CommunityListing): StreamPluginManifest {
+  const preview = previewFromListing(listing);
   return {
+    ...listing.manifest,
     id: listing.id,
     name: listing.name,
-    version: preview?.version || "—",
-    description: preview?.description || listing.description || "",
+    version: preview.version || listing.manifest.version || "—",
+    description: preview.description || listing.description || "",
     author: listing.author,
-    icon: preview?.icon || "",
-    headerBg: preview?.headerBg || "",
-    homepage: listing.homepage,
-    repository: listing.repository,
-    license: listing.license,
-    capabilities: preview?.capabilities || [],
+    icon: preview.icon,
+    headerBg: preview.headerBg,
+    homepage: listing.homepage || listing.manifest.homepage,
+    repository: listing.repository || listing.manifest.repository,
+    license: listing.license || listing.manifest.license,
+    capabilities: preview.capabilities || listing.manifest.capabilities || [],
     builtin: false,
-    downloadUrl: listing.manifestUrl,
   };
 }
 
@@ -467,14 +463,11 @@ function MarketplacePluginCard({
   );
 }
 
-/** Community marketplace — listings from commits to plugins/community.json. */
+/** Community marketplace — listings from plugins/catalog/<id>/plugin.json. */
 export function PluginManager() {
   const [installed, setInstalled] = useState(listInstalledPlugins);
   const [activeId, setActiveId] = useState(getActiveStreamPluginId);
   const [listings, setListings] = useState<CommunityListing[]>([]);
-  const [listingPreviews, setListingPreviews] = useState<
-    Record<string, CommunityListingPreview>
-  >({});
   const [disclaimer, setDisclaimer] = useState(DEFAULT_COMMUNITY_DISCLAIMER);
   const [directoryLoading, setDirectoryLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -556,37 +549,6 @@ export function PluginManager() {
     return () => ctrl.abort();
   }, []);
 
-  // Pull icon / headerBg / version from each author's plugin.json for marketplace cards.
-  useEffect(() => {
-    if (listings.length === 0) {
-      setListingPreviews({});
-      return;
-    }
-    const ctrl = new AbortController();
-    let cancelled = false;
-    void (async () => {
-      const entries = await Promise.all(
-        listings.map(async (listing) => {
-          const preview = await fetchCommunityListingPreview(
-            listing.manifestUrl,
-            ctrl.signal
-          );
-          return preview ? ([listing.id, preview] as const) : null;
-        })
-      );
-      if (cancelled || ctrl.signal.aborted) return;
-      const next: Record<string, CommunityListingPreview> = {};
-      for (const entry of entries) {
-        if (entry) next[entry[0]] = entry[1];
-      }
-      setListingPreviews(next);
-    })();
-    return () => {
-      cancelled = true;
-      ctrl.abort();
-    };
-  }, [listings]);
-
   useEffect(() => {
     if (!busyId) {
       setInstallProgress(0);
@@ -629,7 +591,12 @@ export function PluginManager() {
     setError(null);
     setCardError(null);
     try {
-      const full = await fetchPluginManifestFromUrl(listing.manifestUrl);
+      const full = listing.manifest;
+      if (!full?.resolve?.movie || !full?.resolve?.tv) {
+        throw new Error(
+          "Catalog plugin must declare resolve.movie and resolve.tv"
+        );
+      }
       const { needsRestart } = await installPlugin(full);
       setInstallProgress(100);
       setInstallDoneId(listing.id);
@@ -821,16 +788,16 @@ export function PluginManager() {
         <p>{disclaimer}</p>
         <p>
           Marketplace entries come from{" "}
-          <code>plugins/community.json</code> on this project — links only, not
-          an endorsement.
+          <code>plugins/catalog/&lt;id&gt;/plugin.json</code> merged into this
+          project — not an endorsement.
         </p>
       </div>
 
       <p className="solo-settings-lead">
-        Browse community plugins merged into the project directory. Install
-        pulls the author’s <code>plugin.json</code> at your own risk. Enable
-        several providers; anime-focused ones are preferred for anime; Use picks
-        the default for movies/TV.
+        Browse community plugins from the catalog folder. Install enables the
+        bundled <code>plugin.json</code> at your own risk. Enable several
+        providers; anime-focused ones are preferred for anime; Use picks the
+        default for movies/TV.
       </p>
 
       {error && <p className="solo-error mt-2">{error}</p>}
@@ -844,10 +811,7 @@ export function PluginManager() {
             {marketplaceListings.map((listing) => (
               <MarketplacePluginCard
                 key={listing.id}
-                manifest={listingToCardManifest(
-                  listing,
-                  listingPreviews[listing.id]
-                )}
+                manifest={listingToCardManifest(listing)}
                 available
                 busy={busyId === listing.id}
                 installProgress={
@@ -872,8 +836,8 @@ export function PluginManager() {
           </p>
         ) : (
           <p className="solo-muted text-sm">
-            No community listings yet. Authors can PR a link into{" "}
-            <code>plugins/community.json</code>.
+            No community listings yet. Authors can PR{" "}
+            <code>plugins/catalog/&lt;id&gt;/plugin.json</code>.
           </p>
         )}
       </div>

@@ -18,7 +18,7 @@
     "paths": {
       "@/*": ["./*"],
       "@oxidesync-plugins/registry.json": ["../plugins/registry.json"],
-      "@oxidesync-plugins/community.json": ["../plugins/community.json"],
+      "@oxidesync-plugins/marketplace.json": ["../plugins/marketplace.json"],
       "@oxidesync-plugins/*": ["../plugins/catalog/*"]
     }
   },
@@ -30,7 +30,7 @@
     "../plugins/catalog/**/module/**/*.ts",
     "../plugins/catalog/**/module/**/*.tsx",
     "../plugins/registry.json",
-    "../plugins/community.json"
+    "../plugins/marketplace.json"
   ],
   "exclude": ["node_modules"]
 }

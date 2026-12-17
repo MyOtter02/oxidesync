@@ -25,16 +25,21 @@ Omit permissions you do not need. The host should refuse capabilities that requi
 
 ## Custom modules
 
-Remote arbitrary JS modules are **not** loaded by official builds. If you experiment in a fork:
+Remote arbitrary JS from random URLs is **not** loaded. Bundled modules under `plugins/catalog/<id>/module/` only load when wired in the frontend — see [07-builtin](./07-builtin.md#when-a-module-is-required--edit-these-frontend-files):
 
-- Prefer a **separate process** (e.g. macOS XPC), **WebAssembly**, or a **strict iframe / worker** with no Node/fs access.
+- Edit `frontend/lib/plugins/moduleLoaders.ts`
+- Edit `frontend/lib/plugins/plugin-modules.d.ts` when needed
+
+When you ship a module:
+
+- Prefer a **strict iframe / worker**, **WebAssembly**, or a **separate process** (e.g. macOS XPC) with no ambient Node/fs access.
 - Grant only the permissions the manifest declares.
 - Never give plugins unrestricted `fetch` to the local backend without an allowlist.
 
 ## User warning
 
-Settings → Extensions always treats community installs as **third-party**. Users must confirm risk before install. A community link is **not** an Oxidesync endorsement.
+Settings → Extensions always treats community installs as **third-party**. Users must confirm risk before install. A catalog plugin is **not** an Oxidesync endorsement.
 
 ## Core repo hygiene
 
-Even for docs and community **links**, use DCO sign-off and required review on protected branches. See root [CONTRIBUTING.md](../../CONTRIBUTING.md) and [`.github/BRANCH_PROTECTION.md`](../../.github/BRANCH_PROTECTION.md).
+Use DCO sign-off and required review on protected branches. See root [CONTRIBUTING.md](../../CONTRIBUTING.md) and [`.github/BRANCH_PROTECTION.md`](../../.github/BRANCH_PROTECTION.md).

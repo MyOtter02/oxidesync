@@ -4,15 +4,16 @@ Thank you for helping with the **core app** (catalog UI, TV proxy host, themes s
 
 ## Want to make a stream plugin? (new developers)
 
-Do **not** put your plugin code in this repo.
-
-1. **Clean clone + upload + local test + FAQ:**  
+1. **Catalog PR walkthrough:**  
    [`plugins/guides/CONTRIBUTING.md`](plugins/guides/CONTRIBUTING.md)  
-2. **Full beginner walkthrough:**  
+2. **Full beginner guide:**  
    [`plugins/guides/01-quick-start.md`](plugins/guides/01-quick-start.md)  
-3. Optional: PR a **link only** into [`plugins/community.json`](plugins/community.json) — users install from the Extensions marketplace
+3. Add **`plugins/catalog/<id>/plugin.json`** (declarative only) and open a PR  
 
-**Do not** open pull requests that add stream plugin implementations under `plugins/catalog/<id>/` (except improving the `example-declarative` **template**).
+Marketplace is built from every non-template `plugins/catalog/*/plugin.json`. There is no separate `community.json` link file.
+
+**Prefer** declarative `plugins/catalog/<id>/plugin.json` PRs.  
+If a plugin **needs** a custom `module/` to work, the same change **must** update `frontend/lib/plugins/moduleLoaders.ts` (and `plugin-modules.d.ts` when required) — otherwise the module never loads. See [`plugins/guides/07-builtin.md`](plugins/guides/07-builtin.md).
 
 ## DCO (Developer Certificate of Origin)
 

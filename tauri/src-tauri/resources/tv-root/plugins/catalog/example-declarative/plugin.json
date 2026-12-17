@@ -1,8 +1,9 @@
 {
+  "template": true,
   "id": "example-declarative",
   "name": "Example Declarative",
   "version": "0.1.0",
-  "description": "Template only. Copy into YOUR repo, publish plugin.json, and let users install the raw URL. Do not merge stream plugins into Oxidesync.",
+  "description": "Template only. Copy to plugins/catalog/<your-id>/plugin.json in a fork, then open a PR. Not listed in Marketplace.",
   "author": "your-github-username",
   "icon": "https://raw.githubusercontent.com/you/your-plugin/main/icon.svg",
   "headerBg": "https://raw.githubusercontent.com/you/your-plugin/main/header.svg",

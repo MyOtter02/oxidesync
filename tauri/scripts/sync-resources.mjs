@@ -95,6 +95,10 @@ function syncTvRoot() {
     path.join(root, "plugins", "registry.json"),
     path.join(destRoot, "plugins", "registry.json")
   );
+  copyIfExists(
+    path.join(root, "plugins", "marketplace.json"),
+    path.join(destRoot, "plugins", "marketplace.json")
+  );
 
   // Writable data dir + baked TMDB key for packaged installs (OOTB catalog).
   fs.mkdirSync(path.join(destRoot, "webos", "data"), { recursive: true });

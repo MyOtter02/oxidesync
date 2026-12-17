@@ -6,13 +6,14 @@
 
 - [ ] Core app / docs
 - [ ] Theme pack (reviewed marketplace)
-- [ ] Community **link only** (`plugins/community.json`) — not an endorsement
+- [ ] Community **catalog plugin** (`plugins/catalog/<id>/plugin.json`) — declarative only
 - [ ] Other
 
 ## Plugins
 
-- [ ] This PR does **not** add stream plugin source under `plugins/catalog/<id>/module` (or similar)
-- [ ] If adding a community link: repository + `manifestUrl` point at the **author’s** repo
+- [ ] Declarative catalog plugin: `plugin.json` has `resolve.movie` + `resolve.tv`, not `"template": true`
+- [ ] If this PR adds `plugins/catalog/<id>/module/`: also updates `frontend/lib/plugins/moduleLoaders.ts` (and `plugin-modules.d.ts` if needed)
+- [ ] Ran `node scripts/sync-marketplace.mjs` when catalog `plugin.json` changed
 
 ## DCO
 

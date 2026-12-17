@@ -10,9 +10,10 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "dev:tunnel": "next dev --hostname 0.0.0.0 --port 3000",
-    "build": "node scripts/link-plugin-deps.mjs && next build",
-    "build:desktop": "node scripts/build-desktop-export.mjs",
-    "build:webos": "node scripts/link-plugin-deps.mjs && WEBOS_BUILD=1 next build",
+    "sync:marketplace": "node ../scripts/sync-marketplace.mjs",
+    "build": "npm run sync:marketplace && node scripts/link-plugin-deps.mjs && next build",
+    "build:desktop": "npm run sync:marketplace && node scripts/build-desktop-export.mjs",
+    "build:webos": "npm run sync:marketplace && node scripts/link-plugin-deps.mjs && WEBOS_BUILD=1 next build",
     "postinstall": "node scripts/link-plugin-deps.mjs",
     "start": "next start",
     "lint": "next lint"

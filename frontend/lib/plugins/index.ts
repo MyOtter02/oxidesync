@@ -99,6 +99,7 @@ export {
   isCommunityManifestUrl,
   isOfficialDownloadUrl,
   OFFICIAL_REGISTRY_URL,
+  previewFromListing,
   resolveCommunityAssetUrl,
   type CommunityDirectoryFile,
   type CommunityListing,
