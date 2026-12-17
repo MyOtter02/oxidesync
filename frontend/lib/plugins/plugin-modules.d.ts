@@ -9,3 +9,10 @@ declare module "@oxidesync-plugins/*/module" {
   export const plugin: StreamPlugin;
   export const manifest: StreamPluginManifest;
 }
+
+declare module "@oxidesync-plugins/cinesrc/module" {
+  import type { StreamPlugin, StreamPluginManifest } from "./types";
+  export const plugin: StreamPlugin;
+  export const manifest: StreamPluginManifest;
+  export const PLUGIN_ID: string;
+}
