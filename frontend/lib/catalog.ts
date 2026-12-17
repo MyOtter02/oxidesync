@@ -134,6 +134,8 @@ export interface CatalogEpisode {
   overview: string;
   still_url: string | null;
   rating: number;
+  /** Episode runtime in minutes when TMDB provides it. */
+  runtime?: number;
 }
 
 function preferClientCatalog(): boolean {

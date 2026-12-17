@@ -6,6 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pluginsDir = path.join(__dirname, "..", "plugins");
 const pluginsCatalogDir = path.join(pluginsDir, "catalog");
 const pluginsRegistryJson = path.join(pluginsDir, "registry.json");
+const pluginsCommunityJson = path.join(pluginsDir, "community.json");
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 const isDesktopBuild = process.env.DESKTOP_BUILD === "1";
@@ -29,6 +30,7 @@ function withPluginSources(config: NextConfig): NextConfig {
       webpackConfig.resolve.alias = {
         ...(webpackConfig.resolve.alias || {}),
         "@oxidesync-plugins/registry.json": pluginsRegistryJson,
+        "@oxidesync-plugins/community.json": pluginsCommunityJson,
         "@oxidesync-plugins": pluginsCatalogDir,
       };
       if (typeof config.webpack === "function") {
@@ -41,6 +43,7 @@ function withPluginSources(config: NextConfig): NextConfig {
       resolveAlias: {
         ...((config.turbopack && config.turbopack.resolveAlias) || {}),
         "@oxidesync-plugins/registry.json": pluginsRegistryJson,
+        "@oxidesync-plugins/community.json": pluginsCommunityJson,
         "@oxidesync-plugins": pluginsCatalogDir,
       },
     },

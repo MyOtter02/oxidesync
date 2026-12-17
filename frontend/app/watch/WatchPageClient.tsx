@@ -1327,7 +1327,17 @@ function WatchRoomInner({ roomId, code }: { roomId: string; code: string }) {
                 ref={embedRef}
                 embedUrl={room.videoEmbedUrl}
                 title={room.videoFilename || "Stream"}
-                interactive={!followHostOnly}
+                // Party guests follow host — host uses Oxide transport like solo.
+                interactive={false}
+                initialTime={playback.time > 5 ? playback.time : 0}
+                estimatedDuration={duration > 0 ? duration : 0}
+                onPlay={handlePlay}
+                onPause={handlePause}
+                onTimeUpdate={(time, dur) => {
+                  if (!followHostOnly) setCurrentTime(time);
+                  if (dur > 0) setDuration(dur);
+                }}
+                onEnded={() => void handleVideoEnded()}
               />
             )
           ) : (

@@ -133,6 +133,16 @@ export default function SoloWatchPage() {
     overview: string | null;
     episodeName: string | null;
   } | null>(null);
+  /** Episode/movie runtime in seconds — seeds the progress bar for declarative embeds. */
+  const [catalogDurationSec, setCatalogDurationSec] = useState(0);
+  /** Fallback bar length when TMDB runtime is missing (lets scrub/skip move forward). */
+  const fallbackDurationSec =
+    route.media === "tv" ? 45 * 60 : route.media === "movie" ? 120 * 60 : 0;
+  const transportDurationSec = Math.max(
+    tick.duration,
+    catalogDurationSec,
+    fallbackDurationSec
+  );
   const [serverPickerOpen, setServerPickerOpen] = useState(false);
   const [embedSettingsMode, setEmbedSettingsMode] = useState(false);
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
@@ -265,6 +275,7 @@ export default function SoloWatchPage() {
     activeKeyRef.current = titleKey;
     progressRef.current = { currentTime: 0, duration: 0 };
     setTick({ currentTime: 0, duration: 0 });
+    setCatalogDurationSec(0);
     resumedRef.current = false;
     lastSaveRef.current = 0;
     suppressProgressRef.current = false;
@@ -303,6 +314,7 @@ export default function SoloWatchPage() {
   useEffect(() => {
     if (!detail || !route.media || !route.id) {
       setPauseArt(null);
+      setCatalogDurationSec(0);
       return;
     }
     let cancelled = false;
@@ -313,6 +325,10 @@ export default function SoloWatchPage() {
     void (async () => {
       let overview = (detail.overview || "").trim() || null;
       let episodeName: string | null = null;
+      let runtimeSec =
+        media === "movie" && detail.runtime && detail.runtime > 0
+          ? detail.runtime * 60
+          : 0;
       if (media === "tv") {
         try {
           const seasonData = await fetchTvSeason(id, season);
@@ -324,9 +340,18 @@ export default function SoloWatchPage() {
             episodeName = (ep.name || "").trim() || null;
             const epOverview = (ep.overview || "").trim();
             if (epOverview) overview = epOverview;
+            if (ep.runtime && ep.runtime > 0) {
+              runtimeSec = ep.runtime * 60;
+            } else if (detail.runtime && detail.runtime > 0) {
+              runtimeSec = detail.runtime * 60;
+            }
+          } else if (detail.runtime && detail.runtime > 0) {
+            runtimeSec = detail.runtime * 60;
           }
         } catch {
-          /* keep show overview */
+          if (detail.runtime && detail.runtime > 0) {
+            runtimeSec = detail.runtime * 60;
+          }
         }
       }
       if (cancelled) return;
@@ -336,6 +361,17 @@ export default function SoloWatchPage() {
         overview,
         episodeName,
       });
+      setCatalogDurationSec(runtimeSec);
+      if (runtimeSec > 0) {
+        progressRef.current = {
+          ...progressRef.current,
+          duration: Math.max(progressRef.current.duration, runtimeSec),
+        };
+        setTick((prev) => ({
+          ...prev,
+          duration: Math.max(prev.duration, runtimeSec),
+        }));
+      }
     })();
     return () => {
       cancelled = true;
@@ -975,7 +1011,31 @@ export default function SoloWatchPage() {
         ref={embedRef}
         embedUrl={embedUrl}
         title={detail?.title}
-        interactive
+        // Same as builtin StreamPlayer: Oxide transport owns clicks on desktop.
+        // Catalog trailers stay on SoloTitleModal YouTube — not this player.
+        interactive={!desktop || embedSettingsMode}
+        initialTime={route.t > 5 ? route.t : 0}
+        estimatedDuration={Math.max(catalogDurationSec, fallbackDurationSec)}
+        onPlay={() => {
+          markPlaying();
+          tryResume();
+        }}
+        onPause={() => {
+          markPausedFromEmbed();
+          const { currentTime, duration } = progressRef.current;
+          if (currentTime > 0) saveProgress(currentTime, duration, true);
+        }}
+        onTimeUpdate={onTimeUpdate}
+        onEnded={() => {
+          if (detail) {
+            saveProgress(
+              progressRef.current.duration || progressRef.current.currentTime,
+              progressRef.current.duration || progressRef.current.currentTime,
+              true
+            );
+          }
+          void offerNextEpisode({ markFinished: true });
+        }}
       />
     ) : null;
 
@@ -1079,7 +1139,7 @@ export default function SoloWatchPage() {
                 onControlsVisibleChange={setChromeVisible}
                 playing={playing}
                 currentTime={tick.currentTime}
-                duration={tick.duration}
+                duration={transportDurationSec}
                 isFullscreen={isFullscreen}
                 windowControl="float"
                 isFloatingWindow={browsingCatalog}
@@ -1099,21 +1159,54 @@ export default function SoloWatchPage() {
                   void sendTvRemote({ action: "pause" });
                 }}
                 onSeek={(time) => {
-                  embedRef.current?.seek(time);
-                  progressRef.current.currentTime = time;
-                  setTick((prev) => ({ ...prev, currentTime: time }));
-                  saveProgress(time, progressRef.current.duration, true);
-                  void sendTvRemote({ action: "seek", time });
+                  progressGateRef.current = false;
+                  const duration = Math.max(
+                    embedRef.current?.getDuration?.() ?? 0,
+                    progressRef.current.duration,
+                    tick.duration,
+                    catalogDurationSec,
+                    transportDurationSec
+                  );
+                  const next =
+                    duration > 0
+                      ? Math.max(0, Math.min(duration, time))
+                      : Math.max(0, time);
+                  embedRef.current?.seek(next);
+                  progressRef.current = {
+                    currentTime: next,
+                    duration: Math.max(progressRef.current.duration, duration),
+                  };
+                  setTick(progressRef.current);
+                  saveProgress(next, progressRef.current.duration, true);
+                  void sendTvRemote({ action: "seek", time: next });
                 }}
                 onSkip={(delta) => {
-                  const next = Math.max(
-                    0,
-                    (embedRef.current?.getCurrentTime() ??
-                      progressRef.current.currentTime) + delta
+                  progressGateRef.current = false;
+                  const embedTime = embedRef.current?.getCurrentTime?.() ?? 0;
+                  const base = Math.max(
+                    embedTime,
+                    progressRef.current.currentTime,
+                    tick.currentTime
                   );
+                  const embedDur = embedRef.current?.getDuration?.() ?? 0;
+                  const duration = Math.max(
+                    embedDur,
+                    progressRef.current.duration,
+                    tick.duration,
+                    catalogDurationSec,
+                    transportDurationSec
+                  );
+                  const raw = base + delta;
+                  const next =
+                    duration > 0
+                      ? Math.max(0, Math.min(duration, raw))
+                      : Math.max(0, raw);
                   embedRef.current?.seek(next);
-                  progressRef.current.currentTime = next;
-                  setTick((prev) => ({ ...prev, currentTime: next }));
+                  progressRef.current = {
+                    currentTime: next,
+                    duration: Math.max(progressRef.current.duration, duration),
+                  };
+                  setTick(progressRef.current);
                   saveProgress(next, progressRef.current.duration, true);
                   void sendTvRemote({ action: "skip", delta });
                 }}
@@ -1215,9 +1308,13 @@ export default function SoloWatchPage() {
                           : skipAction
                       }
                       onSkip={(seekTo, kind) => {
+                        progressGateRef.current = false;
                         embedRef.current?.seek(seekTo);
-                        progressRef.current.currentTime = seekTo;
-                        setTick((prev) => ({ ...prev, currentTime: seekTo }));
+                        progressRef.current = {
+                          ...progressRef.current,
+                          currentTime: seekTo,
+                        };
+                        setTick(progressRef.current);
                         saveProgress(
                           seekTo,
                           progressRef.current.duration,

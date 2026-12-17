@@ -1,4 +1,6 @@
-export type EmbedCommand = "play" | "pause" | "seek";
+import { buildEmbedControlPayloads } from "@/lib/embedProgress";
+
+export type EmbedCommand = "play" | "pause" | "seek" | "skip";
 
 /** Drive an embed without letting the user click inside it (ad-safe). */
 export function sendEmbedCommand(
@@ -9,18 +11,8 @@ export function sendEmbedCommand(
 ) {
   if (!iframe?.contentWindow) return;
 
-  // Best-effort messages used by various HTML5 / stream embed players.
-  const payloads: unknown[] = [
-    { type: "stream:command", command, args },
-    { method: command, value: args[0] },
-    {
-      event: "command",
-      func: command === "seek" ? "seekTo" : `${command}Video`,
-      args,
-    },
-    { name: command, data: args[0] },
-    command,
-  ];
+  const arg = typeof args[0] === "number" ? args[0] : undefined;
+  const payloads = buildEmbedControlPayloads(command, arg);
 
   for (const payload of payloads) {
     try {
@@ -33,7 +25,7 @@ export function sendEmbedCommand(
   if (originHint) {
     try {
       iframe.contentWindow.postMessage(
-        { type: "stream:command", command, args },
+        { type: "oxidesync:command", command, ...(arg != null ? { time: arg, delta: arg } : {}) },
         originHint
       );
     } catch {

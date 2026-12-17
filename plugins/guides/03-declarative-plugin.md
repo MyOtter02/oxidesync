@@ -47,6 +47,38 @@ my-oxidesync-plugin/
 | `{episode}` | episode number |
 | `{media}` | `movie` or `tv` |
 
+## Progress + skip bridge (recommended)
+
+Oxide drives **−10 / +10 / seek / Skip Intro** via `postMessage` into your embed, and listens for progress back.
+
+**Host → embed** (your player should honor at least one):
+
+```js
+{ type: "oxidesync:command", command: "seek", time: 120 }
+{ type: "oxidesync:command", command: "skip", delta: 10 }
+{ type: "oxidesync:command", command: "play" | "pause" }
+```
+
+**Embed → host** (so the timer and skip marks stay correct):
+
+```js
+parent.postMessage({
+  type: "oxidesync:progress",
+  currentTime: 42.5,
+  duration: 1380,
+  playing: true
+}, "*");
+```
+
+Your embed can also ask Oxide to skip/seek:
+
+```js
+parent.postMessage({ type: "oxidesync:control", action: "skip", delta: 10 }, "*");
+parent.postMessage({ type: "oxidesync:control", action: "seek", time: 90 }, "*");
+```
+
+If the embed never reports time, Oxide falls back to a local clock seeded from resume + TMDB episode/movie runtime.
+
 ## Install
 
 Users install from **Settings → Extensions** after your link lands in [`../community.json`](../community.json). They confirm the third-party warning, then Install pulls your raw `plugin.json`.

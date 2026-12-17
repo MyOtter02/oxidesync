@@ -93,13 +93,16 @@ export {
   COMMUNITY_MANIFEST_HOSTS,
   DEFAULT_COMMUNITY_DISCLAIMER,
   fetchCommunityDirectory,
+  fetchCommunityListingPreview,
   fetchOfficialRegistry,
   fetchPluginManifestFromUrl,
   isCommunityManifestUrl,
   isOfficialDownloadUrl,
   OFFICIAL_REGISTRY_URL,
+  resolveCommunityAssetUrl,
   type CommunityDirectoryFile,
   type CommunityListing,
+  type CommunityListingPreview,
   type PluginRegistryFile,
 } from "./registry";
 

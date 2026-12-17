@@ -1,3 +1,4 @@
+import communityDirectory from "@oxidesync-plugins/community.json";
 import {
   ALL_REGISTRY_MANIFESTS,
   BUNDLED_STREAM_MANIFESTS,
@@ -6,7 +7,7 @@ import type { StreamPluginManifest } from "./types";
 
 /**
  * Optional remote community **links** directory (not an endorsement).
- * Empty env → use bundled `plugins/community.json` shape via fetch fallbacks.
+ * Empty env → use bundled `plugins/community.json` (same file authors PR into).
  */
 export const COMMUNITY_DIRECTORY_URL =
   process.env.NEXT_PUBLIC_PLUGIN_COMMUNITY_URL ||
@@ -68,12 +69,31 @@ export const BUNDLED_REGISTRY: PluginRegistryFile = {
   plugins: [...ALL_REGISTRY_MANIFESTS],
 };
 
-export const BUNDLED_COMMUNITY_DIRECTORY: CommunityDirectoryFile = {
-  schemaVersion: 1,
-  updatedAt: "2026-12-17",
-  disclaimer: DEFAULT_COMMUNITY_DISCLAIMER,
-  listings: [],
-};
+function normalizeCommunityDirectory(
+  raw: Partial<CommunityDirectoryFile> | null | undefined
+): CommunityDirectoryFile {
+  const listings = Array.isArray(raw?.listings)
+    ? raw.listings.filter(
+        (l): l is CommunityListing =>
+          !!l &&
+          typeof l.id === "string" &&
+          typeof l.manifestUrl === "string" &&
+          typeof l.repository === "string"
+      )
+    : [];
+  return {
+    schemaVersion: raw?.schemaVersion || 1,
+    updatedAt: raw?.updatedAt || "2026-12-17",
+    disclaimer: raw?.disclaimer?.trim() || DEFAULT_COMMUNITY_DISCLAIMER,
+    listings,
+  };
+}
+
+/** Shipped copy of plugins/community.json — used when the remote fetch fails. */
+export const BUNDLED_COMMUNITY_DIRECTORY: CommunityDirectoryFile =
+  normalizeCommunityDirectory(
+    communityDirectory as Partial<CommunityDirectoryFile>
+  );
 
 export function isCommunityManifestUrl(url: string): boolean {
   try {
@@ -142,6 +162,61 @@ function asManifest(raw: Record<string, unknown>): StreamPluginManifest | null {
   };
 }
 
+/** Resolve relative icon/header paths against the author's plugin.json URL. */
+export function resolveCommunityAssetUrl(
+  asset: string | undefined | null,
+  manifestUrl: string
+): string {
+  const value = String(asset || "").trim();
+  if (!value) return "";
+  try {
+    return new URL(value, manifestUrl).toString();
+  } catch {
+    return value;
+  }
+}
+
+export type CommunityListingPreview = {
+  icon: string;
+  headerBg: string;
+  version?: string;
+  description?: string;
+  capabilities?: StreamPluginManifest["capabilities"];
+};
+
+/** Lightweight card branding from the author's plugin.json (marketplace UI). */
+export async function fetchCommunityListingPreview(
+  manifestUrl: string,
+  signal?: AbortSignal
+): Promise<CommunityListingPreview | null> {
+  if (!isCommunityManifestUrl(manifestUrl)) return null;
+  try {
+    const res = await fetch(manifestUrl, { signal, cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Record<string, unknown>;
+    const icon = resolveCommunityAssetUrl(
+      data.icon ? String(data.icon) : "",
+      manifestUrl
+    );
+    const headerBg = resolveCommunityAssetUrl(
+      data.headerBg ? String(data.headerBg) : "",
+      manifestUrl
+    );
+    const capabilities = Array.isArray(data.capabilities)
+      ? (data.capabilities as StreamPluginManifest["capabilities"])
+      : undefined;
+    return {
+      icon,
+      headerBg,
+      version: data.version ? String(data.version) : undefined,
+      description: data.description ? String(data.description) : undefined,
+      capabilities,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Fetch an author's plugin.json (HTTPS GitHub / raw only). */
 export async function fetchPluginManifestFromUrl(
   url: string,
@@ -166,6 +241,8 @@ export async function fetchPluginManifestFromUrl(
   }
   return {
     ...manifest,
+    icon: resolveCommunityAssetUrl(manifest.icon, url),
+    headerBg: resolveCommunityAssetUrl(manifest.headerBg, url),
     downloadUrl: manifest.downloadUrl || url,
   };
 }
@@ -180,22 +257,12 @@ export async function fetchCommunityDirectory(
     });
     if (!res.ok) return BUNDLED_COMMUNITY_DIRECTORY;
     const data = (await res.json()) as CommunityDirectoryFile;
-    if (!data || !Array.isArray(data.listings)) {
-      return BUNDLED_COMMUNITY_DIRECTORY;
+    const normalized = normalizeCommunityDirectory(data);
+    // Prefer remote when it parses; keep bundled if remote is empty but local isn’t.
+    if (normalized.listings.length > 0 || BUNDLED_COMMUNITY_DIRECTORY.listings.length === 0) {
+      return normalized;
     }
-    return {
-      schemaVersion: data.schemaVersion || 1,
-      updatedAt: data.updatedAt || BUNDLED_COMMUNITY_DIRECTORY.updatedAt,
-      disclaimer:
-        data.disclaimer?.trim() || DEFAULT_COMMUNITY_DISCLAIMER,
-      listings: data.listings.filter(
-        (l) =>
-          l &&
-          typeof l.id === "string" &&
-          typeof l.manifestUrl === "string" &&
-          typeof l.repository === "string"
-      ),
-    };
+    return BUNDLED_COMMUNITY_DIRECTORY;
   } catch {
     return BUNDLED_COMMUNITY_DIRECTORY;
   }

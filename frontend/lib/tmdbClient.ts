@@ -706,6 +706,7 @@ export async function clientTvSeason(
     overview: string;
     still_url: string | null;
     rating: number;
+    runtime?: number;
   }[];
 }> {
   const data = await tmdbGet(`/tv/${id}/season/${season}`);
@@ -713,12 +714,14 @@ export async function clientTvSeason(
     ? data.episodes.map((ep) => {
         const row = ep as Record<string, unknown>;
         const still = row.still_path as string | null | undefined;
+        const runtimeMin = Number(row.runtime ?? 0) || undefined;
         return {
           episode_number: Number(row.episode_number ?? 0),
           name: (row.name as string) || "",
           overview: (row.overview as string) || "",
           still_url: still ? `${TMDB_IMG}/w300${still}` : null,
           rating: Number(row.vote_average ?? 0),
+          runtime: runtimeMin,
         };
       })
     : [];

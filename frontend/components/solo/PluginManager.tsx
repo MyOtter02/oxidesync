@@ -1,12 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { AnimePlaybackSettingsModal } from "@/components/solo/AnimePlaybackSettingsModal";
+import { ProgressActionButton } from "@/components/solo/ProgressActionButton";
 import { WarpSecureNetworkPrompt } from "@/components/solo/WarpSecureNetworkPrompt";
 import {
   DEFAULT_COMMUNITY_DISCLAIMER,
   fetchCommunityDirectory,
+  fetchCommunityListingPreview,
   fetchPluginManifestFromUrl,
   getActiveStreamPluginId,
   getCommunityInstallCount,
@@ -24,31 +27,141 @@ import {
   subscribePluginHost,
   uninstallPlugin,
   type CommunityListing,
+  type CommunityListingPreview,
   type StreamPluginManifest,
 } from "@/lib/plugins";
 import { openExternal } from "@/lib/openExternal";
 import { shouldShowWarpSecurePrompt } from "@/lib/warpSecurePrompt";
 
 const THIRD_PARTY_CONFIRM =
-  "This is third-party code from the plugin author — not reviewed or endorsed by Oxidesync.\n\n" +
-  "You install and use it at your own risk. Continue?";
+  "This is third-party code from the plugin author — not reviewed or endorsed by Oxidesync. You install and use it at your own risk.";
 
-/** Card data from community.json until the author’s plugin.json is fetched on Install. */
+type PendingThirdParty =
+  | { kind: "install"; listing: CommunityListing }
+  | { kind: "enable"; manifest: StreamPluginManifest };
+
+type PendingRestartPrompt = {
+  id: string;
+  name: string;
+  message: string;
+};
+
+/** In-app confirm — works on desktop, TV, and web (no native window.confirm). */
+function AppConfirmModal({
+  open,
+  kicker,
+  title,
+  body,
+  cancelLabel = "Not now",
+  actionLabel,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  kicker: string;
+  title: string;
+  body: string;
+  cancelLabel?: string;
+  actionLabel: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCancel();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    const t = window.setTimeout(() => {
+      panelRef.current
+        ?.querySelector<HTMLButtonElement>("button.solo-btn-primary")
+        ?.focus();
+    }, 40);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.clearTimeout(t);
+    };
+  }, [open, onCancel]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      className="solo-plugin-prefs-overlay"
+      role="presentation"
+      onClick={onCancel}
+    >
+      <div
+        ref={panelRef}
+        className="solo-plugin-prefs-modal solo-plugin-confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="solo-plugin-prefs-head">
+          <div>
+            <p className="solo-plugin-prefs-kicker">{kicker}</p>
+            <h2 id={titleId} className="solo-plugin-prefs-title">
+              {title}
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="solo-btn-secondary"
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+        </header>
+        <div className="solo-plugin-prefs-body">
+          <p className="solo-plugin-confirm-copy">{body}</p>
+          <div className="solo-plugin-confirm-actions">
+            <button
+              type="button"
+              className="solo-btn-secondary"
+              onClick={onCancel}
+            >
+              {cancelLabel}
+            </button>
+            <button
+              type="button"
+              className="solo-btn-primary"
+              onClick={onConfirm}
+            >
+              {actionLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/** Card data from community.json + live branding from the author’s plugin.json. */
 function listingToCardManifest(
-  listing: CommunityListing
+  listing: CommunityListing,
+  preview?: CommunityListingPreview | null
 ): StreamPluginManifest {
   return {
     id: listing.id,
     name: listing.name,
-    version: "—",
-    description: listing.description || "",
+    version: preview?.version || "—",
+    description: preview?.description || listing.description || "",
     author: listing.author,
-    icon: "",
-    headerBg: "",
+    icon: preview?.icon || "",
+    headerBg: preview?.headerBg || "",
     homepage: listing.homepage,
     repository: listing.repository,
     license: listing.license,
-    capabilities: [],
+    capabilities: preview?.capabilities || [],
     builtin: false,
     downloadUrl: listing.manifestUrl,
   };
@@ -110,25 +223,37 @@ function PluginCardHeader({
   const [headerFailed, setHeaderFailed] = useState(false);
   const letter = (manifest.name.trim()[0] || "?").toUpperCase();
 
+  useEffect(() => {
+    setIconFailed(false);
+  }, [manifest.icon]);
+
+  useEffect(() => {
+    setHeaderFailed(false);
+  }, [manifest.headerBg]);
+
   return (
     <div className="solo-plugin-card-banner">
       {manifest.headerBg && !headerFailed ? (
+        // eslint-disable-next-line @next/next/no-img-element -- remote author branding
         <img
           src={manifest.headerBg}
           alt=""
           className="solo-plugin-header-bg"
+          referrerPolicy="no-referrer"
           onError={() => setHeaderFailed(true)}
         />
       ) : (
         <span className="solo-plugin-header-bg is-fallback" aria-hidden />
       )}
       {manifest.icon && !iconFailed ? (
+        // eslint-disable-next-line @next/next/no-img-element -- remote author branding
         <img
           src={manifest.icon}
           alt=""
           className="solo-plugin-icon"
           width={72}
           height={72}
+          referrerPolicy="no-referrer"
           onError={() => setIconFailed(true)}
         />
       ) : (
@@ -149,6 +274,10 @@ type MarketplaceCardProps = {
   isActive?: boolean;
   animeFocused?: boolean;
   isStream?: boolean;
+  installProgress?: number;
+  installElapsed?: number;
+  installDone?: boolean;
+  actionError?: string | null;
   onInstall?: () => void;
   onEnable?: () => void;
   onDisable?: () => void;
@@ -165,6 +294,10 @@ function MarketplacePluginCard({
   isActive,
   animeFocused,
   isStream,
+  installProgress = 0,
+  installElapsed = 0,
+  installDone = false,
+  actionError = null,
   onInstall,
   onEnable,
   onDisable,
@@ -174,9 +307,14 @@ function MarketplacePluginCard({
 }: MarketplaceCardProps) {
   const sourceUrl = manifest.repository || manifest.homepage || "#";
   const surfaces = listManifestSurfaces(manifest.capabilities);
+  const installing = available && busy;
 
   return (
-    <li className="solo-plugin-card">
+    <li
+      className={`solo-plugin-card${installing ? " is-installing" : ""}${
+        installDone ? " is-install-done" : ""
+      }`}
+    >
       <PluginCardHeader manifest={manifest} />
 
       <div className="solo-plugin-card-main">
@@ -244,18 +382,36 @@ function MarketplacePluginCard({
           </span>
           View source
         </button>
+
+        {actionError ? (
+          <p className="solo-plugin-card-error" role="alert">
+            {actionError}
+          </p>
+        ) : null}
       </div>
 
       <div className="solo-plugin-card-actions">
         {available ? (
-          <button
-            type="button"
-            className="solo-btn-primary"
-            disabled={busy}
-            onClick={() => onInstall?.()}
-          >
-            {busy ? "…" : "Install"}
-          </button>
+          installDone ? (
+            <button
+              type="button"
+              className="solo-btn-primary solo-plugin-install-done"
+              disabled
+            >
+              Installed
+            </button>
+          ) : (
+            <ProgressActionButton
+              className="solo-plugin-install-btn"
+              mode={installing ? "running" : "idle"}
+              progress={installProgress}
+              elapsedSec={installElapsed}
+              label="Install"
+              runningLabel="Installing"
+              onClick={() => onInstall?.()}
+              blocked={busy && !installing}
+            />
+          )
         ) : !enabled ? (
           <button
             type="button"
@@ -316,10 +472,24 @@ export function PluginManager() {
   const [installed, setInstalled] = useState(listInstalledPlugins);
   const [activeId, setActiveId] = useState(getActiveStreamPluginId);
   const [listings, setListings] = useState<CommunityListing[]>([]);
+  const [listingPreviews, setListingPreviews] = useState<
+    Record<string, CommunityListingPreview>
+  >({});
   const [disclaimer, setDisclaimer] = useState(DEFAULT_COMMUNITY_DISCLAIMER);
   const [directoryLoading, setDirectoryLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cardError, setCardError] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [installProgress, setInstallProgress] = useState(0);
+  const [installElapsed, setInstallElapsed] = useState(0);
+  const [installDoneId, setInstallDoneId] = useState<string | null>(null);
+  const [pendingThirdParty, setPendingThirdParty] =
+    useState<PendingThirdParty | null>(null);
+  const [restartPrompt, setRestartPrompt] =
+    useState<PendingRestartPrompt | null>(null);
   const [warpPromptOpen, setWarpPromptOpen] = useState(false);
   const [warpPromptPlugin, setWarpPromptPlugin] = useState<string | null>(
     null
@@ -337,16 +507,11 @@ export function PluginManager() {
   }, []);
 
   const askRestart = useCallback((plugin: { id: string; name: string }) => {
-    const ok = window.confirm(
-      `${plugin.name} was enabled. Restart the app now so its surfaces can load?`
-    );
-    if (ok) {
-      restartAppToActivatePlugin(plugin.id);
-      return;
-    }
-    setError(
-      `${plugin.name} is enabled. Restart the app to activate its surfaces.`
-    );
+    setRestartPrompt({
+      id: plugin.id,
+      name: plugin.name,
+      message: `${plugin.name} was enabled. Restart now so its surfaces can load?`,
+    });
   }, []);
 
   const maybeOfferWarp = useCallback(
@@ -391,8 +556,55 @@ export function PluginManager() {
     return () => ctrl.abort();
   }, []);
 
-  const confirmThirdParty = (name: string) =>
-    window.confirm(`${THIRD_PARTY_CONFIRM}\n\nPlugin: ${name}`);
+  // Pull icon / headerBg / version from each author's plugin.json for marketplace cards.
+  useEffect(() => {
+    if (listings.length === 0) {
+      setListingPreviews({});
+      return;
+    }
+    const ctrl = new AbortController();
+    let cancelled = false;
+    void (async () => {
+      const entries = await Promise.all(
+        listings.map(async (listing) => {
+          const preview = await fetchCommunityListingPreview(
+            listing.manifestUrl,
+            ctrl.signal
+          );
+          return preview ? ([listing.id, preview] as const) : null;
+        })
+      );
+      if (cancelled || ctrl.signal.aborted) return;
+      const next: Record<string, CommunityListingPreview> = {};
+      for (const entry of entries) {
+        if (entry) next[entry[0]] = entry[1];
+      }
+      setListingPreviews(next);
+    })();
+    return () => {
+      cancelled = true;
+      ctrl.abort();
+    };
+  }, [listings]);
+
+  useEffect(() => {
+    if (!busyId) {
+      setInstallProgress(0);
+      setInstallElapsed(0);
+      return;
+    }
+    const started = Date.now();
+    setInstallProgress(8);
+    setInstallElapsed(0);
+    const tick = window.setInterval(() => {
+      const elapsed = Date.now() - started;
+      setInstallElapsed(Math.floor(elapsed / 1000));
+      setInstallProgress(
+        Math.min(92, 8 + 88 * (1 - Math.exp(-elapsed / 1800)))
+      );
+    }, 80);
+    return () => window.clearInterval(tick);
+  }, [busyId]);
 
   const afterInstall = async (
     full: StreamPluginManifest,
@@ -412,38 +624,78 @@ export function PluginManager() {
     void maybeOfferWarp(full);
   };
 
-  const installFromListing = async (listing: CommunityListing) => {
+  const runInstallFromListing = async (listing: CommunityListing) => {
     setBusyId(listing.id);
     setError(null);
+    setCardError(null);
     try {
-      if (!confirmThirdParty(listing.name)) return;
       const full = await fetchPluginManifestFromUrl(listing.manifestUrl);
       const { needsRestart } = await installPlugin(full);
+      setInstallProgress(100);
+      setInstallDoneId(listing.id);
+      // Keep the marketplace card mounted briefly so the install animation finishes.
+      await new Promise((resolve) => window.setTimeout(resolve, 650));
+      setBusyId(null);
+      setInstallDoneId(null);
       await afterInstall(full, needsRestart);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not install");
+      const message = e instanceof Error ? e.message : "Could not install";
+      setError(message);
+      setCardError({ id: listing.id, message });
+      setBusyId(null);
+      setInstallDoneId(null);
+    }
+  };
+
+  const runEnable = async (manifest: StreamPluginManifest) => {
+    setBusyId(manifest.id);
+    setError(null);
+    setCardError(null);
+    try {
+      const { needsRestart } = await installPlugin(manifest);
+      await afterInstall(manifest, needsRestart);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Could not enable";
+      setError(message);
+      setCardError({ id: manifest.id, message });
     } finally {
       setBusyId(null);
     }
   };
 
-  const enable = async (manifest: StreamPluginManifest) => {
-    setBusyId(manifest.id);
+  const requestInstall = (listing: CommunityListing) => {
+    if (busyId) return;
     setError(null);
-    try {
-      if (!manifest.builtin && !confirmThirdParty(manifest.name)) return;
-      const { needsRestart } = await installPlugin(manifest);
-      await afterInstall(manifest, needsRestart);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not enable");
-    } finally {
-      setBusyId(null);
+    setCardError(null);
+    setPendingThirdParty({ kind: "install", listing });
+  };
+
+  const requestEnable = (manifest: StreamPluginManifest) => {
+    if (busyId) return;
+    setError(null);
+    setCardError(null);
+    if (manifest.builtin) {
+      void runEnable(manifest);
+      return;
     }
+    setPendingThirdParty({ kind: "enable", manifest });
+  };
+
+  const confirmPendingThirdParty = () => {
+    const pending = pendingThirdParty;
+    setPendingThirdParty(null);
+    if (!pending) return;
+    if (pending.kind === "install") {
+      void runInstallFromListing(pending.listing);
+      return;
+    }
+    void runEnable(pending.manifest);
   };
 
   const disable = async (id: string) => {
     setBusyId(id);
     setError(null);
+    setCardError(null);
     try {
       await setPluginEnabled(id, false);
       refreshLocal();
@@ -457,6 +709,7 @@ export function PluginManager() {
   const remove = (id: string) => {
     setBusyId(id);
     setError(null);
+    setCardError(null);
     try {
       uninstallPlugin(id);
       refreshLocal();
@@ -470,31 +723,81 @@ export function PluginManager() {
   const makeActive = async (id: string) => {
     setBusyId(id);
     setError(null);
+    setCardError(null);
     try {
       await setActiveStreamPlugin(id);
       refreshLocal();
     } catch (e) {
       const message = e instanceof Error ? e.message : "Could not activate";
       setError(message);
+      setCardError({ id, message });
       if (/restart|could not be loaded/i.test(message)) {
-        const ok = window.confirm(
-          `${message}. Restart the app now to finish activation?`
-        );
-        if (ok) restartAppToActivatePlugin(id);
+        const plugin = installed.find((p) => p.id === id);
+        setRestartPrompt({
+          id,
+          name: plugin?.manifest?.name || id,
+          message: `${message}. Restart the app now to finish activation?`,
+        });
       }
     } finally {
       setBusyId(null);
     }
   };
 
-  const installedIds = new Set(installed.map((p) => p.id));
-  const marketplaceListings = listings.filter((l) => !installedIds.has(l.id));
+  // Only hide marketplace rows that are actually manageable under Installed
+  // (ghost id-only installs after the decentralized cutover still need Install).
+  const installedWithManifest = new Set(
+    installed.filter((p) => p.manifest?.id).map((p) => p.id)
+  );
+  const marketplaceListings = listings.filter(
+    (l) =>
+      !installedWithManifest.has(l.id) ||
+      busyId === l.id ||
+      installDoneId === l.id
+  );
   const installedCards = installed
     .map((state) => state.manifest)
     .filter((m): m is StreamPluginManifest => !!m?.id);
 
+  const pendingName =
+    pendingThirdParty?.kind === "install"
+      ? pendingThirdParty.listing.name
+      : pendingThirdParty?.manifest.name || "";
+  const pendingActionLabel =
+    pendingThirdParty?.kind === "install" ? "Install anyway" : "Enable anyway";
+
   return (
     <div className="solo-settings-section solo-settings-plugins">
+      <AppConfirmModal
+        open={!!pendingThirdParty}
+        kicker="Third-party extension"
+        title={pendingName}
+        body={THIRD_PARTY_CONFIRM}
+        actionLabel={pendingActionLabel}
+        onCancel={() => setPendingThirdParty(null)}
+        onConfirm={confirmPendingThirdParty}
+      />
+      <AppConfirmModal
+        open={!!restartPrompt}
+        kicker="Restart required"
+        title={restartPrompt?.name || ""}
+        body={restartPrompt?.message || ""}
+        cancelLabel="Later"
+        actionLabel="Restart now"
+        onCancel={() => {
+          if (restartPrompt) {
+            setError(
+              `${restartPrompt.name} is enabled. Restart the app to activate its surfaces.`
+            );
+          }
+          setRestartPrompt(null);
+        }}
+        onConfirm={() => {
+          const next = restartPrompt;
+          setRestartPrompt(null);
+          if (next) restartAppToActivatePlugin(next.id);
+        }}
+      />
       <WarpSecureNetworkPrompt
         open={warpPromptOpen}
         pluginName={warpPromptPlugin}
@@ -541,13 +844,32 @@ export function PluginManager() {
             {marketplaceListings.map((listing) => (
               <MarketplacePluginCard
                 key={listing.id}
-                manifest={listingToCardManifest(listing)}
+                manifest={listingToCardManifest(
+                  listing,
+                  listingPreviews[listing.id]
+                )}
                 available
                 busy={busyId === listing.id}
-                onInstall={() => void installFromListing(listing)}
+                installProgress={
+                  busyId === listing.id || installDoneId === listing.id
+                    ? installProgress
+                    : 0
+                }
+                installElapsed={
+                  busyId === listing.id ? installElapsed : 0
+                }
+                installDone={installDoneId === listing.id}
+                actionError={
+                  cardError?.id === listing.id ? cardError.message : null
+                }
+                onInstall={() => requestInstall(listing)}
               />
             ))}
           </ul>
+        ) : listings.length > 0 ? (
+          <p className="solo-muted text-sm">
+            All community listings are already installed.
+          </p>
         ) : (
           <p className="solo-muted text-sm">
             No community listings yet. Authors can PR a link into{" "}
@@ -576,7 +898,10 @@ export function PluginManager() {
                   isActive={isActive}
                   animeFocused={animeFocused}
                   isStream={isStream}
-                  onEnable={() => void enable(manifest)}
+                  actionError={
+                    cardError?.id === manifest.id ? cardError.message : null
+                  }
+                  onEnable={() => requestEnable(manifest)}
                   onDisable={() => void disable(manifest.id)}
                   onRemove={() => remove(manifest.id)}
                   onMakeActive={() => void makeActive(manifest.id)}

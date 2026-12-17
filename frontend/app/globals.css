@@ -12733,6 +12733,64 @@ html.webos-tv .solo-title-overlay.solo-title-page .solo-title-panel {
   font-size: 0.82rem;
 }
 
+.solo-plugin-card-actions .solo-plugin-install-btn {
+  width: 100%;
+  min-width: 7.5rem;
+  min-height: 2.35rem;
+  font-size: 0.82rem;
+  border-radius: var(--ox-btn-radius, 999px);
+}
+
+.solo-plugin-card.is-installing {
+  outline: 1px solid color-mix(in srgb, var(--ox-accent) 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ox-accent) 18%, transparent);
+  transition:
+    outline-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.solo-plugin-card.is-install-done {
+  animation: solo-plugin-install-pulse 0.65s ease;
+}
+
+.solo-plugin-card-error {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, #f87171 85%, var(--ox-text));
+}
+
+.solo-plugin-confirm-modal {
+  width: min(26rem, 100%);
+}
+
+.solo-plugin-confirm-copy {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ox-text) 78%, transparent);
+  white-space: pre-wrap;
+}
+
+.solo-plugin-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+}
+
+@keyframes solo-plugin-install-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* Per-plugin settings modals (Extensions tab) */
 .solo-plugin-prefs-overlay {
   position: fixed;
