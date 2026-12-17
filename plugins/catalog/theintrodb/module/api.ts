@@ -86,6 +86,9 @@ export async function fetchIntroDbMedia(opts: {
 
   const qs = new URLSearchParams();
   qs.set("tmdb_id", String(id));
+  // type is optional on GET /media (inferred from season/episode) but keep it
+  // explicit for proxies / older caches that still expect the field.
+  qs.set("type", opts.media === "tv" ? "tv" : "movie");
   if (opts.media === "tv") {
     qs.set("season", String(Math.max(1, Math.floor(opts.season || 1))));
     qs.set("episode", String(Math.max(1, Math.floor(opts.episode || 1))));

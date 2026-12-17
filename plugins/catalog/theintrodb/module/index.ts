@@ -28,6 +28,8 @@ export const manifest: StreamPluginManifest = {
     "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/theintrodb",
   license: "MIT",
   capabilities: ["intro-skip"],
+  permissions: ["intro-skip-api"],
+  introSkipApiBase: "https://api.theintrodb.org",
   builtin: true,
 };
 

@@ -69,7 +69,10 @@ export function AnimePlaybackSettingsSheet({
   const [prefs, setPrefs] = useState<AnimePlaybackPrefs>(() =>
     getAnimePlaybackPrefs()
   );
-  const audioChoices = listActivePluginServers(pluginId);
+  const listed = listActivePluginServers(pluginId);
+  // Anime Sub/Dub plugins should always expose Prefer first even if the
+  // module is mid-load or the host briefly has an empty server list.
+  const audioChoices = listed.length ? listed : ["sub", "dub"];
 
   useEffect(() => {
     if (!open) {
